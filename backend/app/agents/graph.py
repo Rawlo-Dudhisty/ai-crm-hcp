@@ -12,47 +12,44 @@ from app.tools.summarize import summarize_tool
 
 builder = StateGraph(AgentState)
 
+# Supervisor
 builder.add_node("intent", intent_node)
 
+# Worker Agents
 builder.add_node("fill_form", fill_form_tool)
 builder.add_node("edit_field", edit_field_tool)
-builder.add_node("save", save_interaction_tool)
-builder.add_node("search", search_hcp_tool)
-builder.add_node("summary", summarize_tool)
-
+builder.add_node("search_hcp", search_hcp_tool)
+builder.add_node("save_interaction", save_interaction_tool)
+builder.add_node("summarize", summarize_tool)
 
 builder.set_entry_point("intent")
 
 
-def route(state):
+def router(state: AgentState):
 
-    tool = state["tool"]
+    tool = state.get("tool", "")
 
-    if tool == "fill_form":
-        return "fill_form"
+    print(f"========== ROUTER ==========")
+    print(f"Selected Tool: {tool}")
 
-    if tool == "edit_field":
-        return "edit_field"
+    routes = {
+        "fill_form": "fill_form",
+        "edit_field": "edit_field",
+        "search_hcp": "search_hcp",
+        "save_interaction": "save_interaction",
+        "summarize": "summarize",
+    }
 
-    if tool == "save_interaction":
-        return "save"
-
-    if tool == "search_hcp":
-        return "search"
-
-    return "summary"
-
-
+    return routes.get(tool, END)
 builder.add_conditional_edges(
     "intent",
-    route,
+    router,
 )
 
 builder.add_edge("fill_form", END)
 builder.add_edge("edit_field", END)
-builder.add_edge("save", END)
-builder.add_edge("search", END)
-builder.add_edge("summary", END)
-
+builder.add_edge("search_hcp", END)
+builder.add_edge("save_interaction", END)
+builder.add_edge("summarize", END)
 
 graph = builder.compile()

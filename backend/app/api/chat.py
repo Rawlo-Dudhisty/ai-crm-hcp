@@ -1,9 +1,12 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from app.services.extractor import extract_interaction
+from app.agents.graph import graph
 
-router = APIRouter(prefix="/chat", tags=["AI Chat"])
+router = APIRouter(
+    prefix="/chat",
+    tags=["AI Chat"],
+)
 
 
 class ChatRequest(BaseModel):
@@ -13,6 +16,13 @@ class ChatRequest(BaseModel):
 @router.post("/")
 async def chat(request: ChatRequest):
 
-    response = extract_interaction(request.message)
+    state = {
+        "user_input": request.message,
+        "tool": "",
+        "fields": {},
+        "response": {},
+    }
 
-    return response
+    result = graph.invoke(state)
+
+    return result["response"]

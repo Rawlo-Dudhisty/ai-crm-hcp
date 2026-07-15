@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { Box, Typography } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Breadcrumbs,
+  Link,
+} from "@mui/material";
 
 import Header from "../components/Header";
 import InteractionForm from "../components/InteractionForm";
 import ChatPanel from "../components/ChatPanel";
 
 export default function LogInteraction() {
-  const [aiData, setAiData] = useState<any>(null);
+  const [aiData, setAiData] = useState(null);
 
   return (
     <>
@@ -14,54 +19,68 @@ export default function LogInteraction() {
 
       <Box
         sx={{
-          width: "100%",
           minHeight: "100vh",
-          backgroundColor: "#f5f7fb",
-          px: 4,
-          py: 3,
+          bgcolor: "#F5F7FB",
+          px: {
+            xs: 2,
+            md: 4,
+            lg: 5,
+          },
+          py: 4,
         }}
       >
+        {/* Breadcrumb */}
+        <Breadcrumbs sx={{ mb: 2 }}>
+          <Link
+            underline="hover"
+            color="inherit"
+            href="#"
+          >
+            Dashboard
+          </Link>
+
+          <Typography color="text.primary">
+            Log Interaction
+          </Typography>
+        </Breadcrumbs>
+
+        {/* Page Title */}
         <Typography
           variant="h4"
           sx={{
             fontWeight: 700,
-            mb: 4,
-            textAlign: "center",
+            color: "#111827",
+            mb: 0.5,
           }}
         >
           Log HCP Interaction
         </Typography>
 
-        <Box
+        <Typography
+          variant="body1"
+          color="text.secondary"
           sx={{
-            display: "flex",
-            gap: 3,
-            width: "100%",
-            alignItems: "flex-start",
-            flexDirection: {
-              xs: "column",
-              lg: "row",
-            },
+            mb: 4,
           }}
         >
-          {/* Left Side */}
-          <Box
-            sx={{
-              flex: 7,
-            }}
-          >
-            <InteractionForm aiData={aiData} />
-          </Box>
+          Record and manage Healthcare Professional interactions using AI assistance.
+        </Typography>
 
-          {/* Right Side */}
-          <Box
-            sx={{
-              flex: 3,
-              minWidth: 380,
-            }}
-          >
-            <ChatPanel setAiData={setAiData} />
-          </Box>
+        {/* Main Layout */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              lg: "2.3fr 1fr",
+            },
+            gap: 3,
+            alignItems: "start",
+          }}
+        >
+          <InteractionForm aiData={aiData} />
+
+          <ChatPanel setAiData={setAiData} />
         </Box>
       </Box>
     </>

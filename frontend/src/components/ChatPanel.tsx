@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
 import {
   Paper,
   Typography,
@@ -8,10 +9,12 @@ import {
   Button,
   Stack,
   CircularProgress,
+  Chip,
 } from "@mui/material";
 
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import PersonIcon from "@mui/icons-material/Person";
+import SendIcon from "@mui/icons-material/Send";
 
 import { sendMessage } from "../services/chatService";
 
@@ -20,50 +23,165 @@ interface Message {
   content: string;
 }
 
+interface AiFormData {
+  summary?: string;
+  [key: string]: unknown;
+}
+
+interface AiEditData {
+  edit: true;
+  field: string;
+  value: string;
+}
+
+type AiData = AiFormData | AiEditData;
+
 interface Props {
-  setAiData: (data: any) => void;
+  setAiData: (data: AiData) => void;
 }
 
 export default function ChatPanel({ setAiData }: Props) {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content:
-        "Hello 👋 Describe today's interaction with the HCP.",
+      content: `👋 Welcome to AI CRM Assistant
+
+I can help you:
+
+• Log HCP interactions
+• Search Healthcare Professionals
+• Edit interaction details
+• Generate AI summaries
+
+Describe today's meeting to begin.`,
     },
   ]);
 
   const [message, setMessage] = useState("");
-
   const [loading, setLoading] = useState(false);
+
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({
+      behavior: "smooth",
+    });
+  }, [messages]);
 
   const handleSend = async () => {
     if (!message.trim()) return;
 
-    const userMessage: Message = {
-      role: "user",
-      content: message,
-    };
+    const userMessage = message;
 
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "user",
+        content: userMessage,
+      },
+    ]);
 
+    setMessage("");
     setLoading(true);
 
     try {
-      const response = await sendMessage(message);
+      const response = await sendMessage(userMessage);
 
-      // ⭐ Automatically fill the form
+      console.log(response);
+
       if (response.action === "fill_form") {
-        setAiData(response.form);
-      }
+        setAiData(response.form as AiData);
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: response.form?.summary || "Interaction processed successfully.",
-        },
-      ]);
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content:
+              (response.form as AiFormData)?.summary ??
+              "Interaction extracted successfully.",
+          },
+        ]);
+      } else if (response.action === "edit_field") {
+        setAiData({
+          edit: true,
+          field: response.field ?? "",
+          value: response.value ?? "",
+        });
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: `Updated ${response.field} successfully.`,
+          },
+        ]);
+      } // Search HCP
+else if (response.action === "search_hcp") {
+  const result = response.result as any;
+
+  if (result?.success) {
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content: `✅ HCP Found
+
+👨‍⚕️ Name: ${result.hcp_name}
+
+🏥 Hospital: ${result.hospital}
+
+🩺 Specialization: ${result.specialization}
+
+📍 City: ${result.city}`,
+      },
+    ]);
+  } else {
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content: "❌ HCP not found.",
+      },
+    ]);
+  }
+}
+
+// Summary
+else if (response.action === "generate_summary") {
+  setMessages((prev) => [
+    ...prev,
+    {
+      role: "assistant",
+      content:
+        `📝 Summary\n\n${response.summary ?? "Summary generated successfully."}`,
+    },
+  ]);
+}
+
+// Save Interaction
+else if (response.action === "save_interaction") {
+  setMessages((prev) => [
+    ...prev,
+    {
+      role: "assistant",
+      content:
+        "✅ Interaction saved successfully.",
+    },
+  ]);
+}
+
+// Default
+else {
+  setMessages((prev) => [
+    ...prev,
+    {
+      role: "assistant",
+      content:
+        response.message ??
+        "Request completed successfully.",
+    },
+  ]);
+}
     } catch (err) {
       console.error(err);
 
@@ -76,53 +194,81 @@ export default function ChatPanel({ setAiData }: Props) {
       ]);
     }
 
-    setMessage("");
     setLoading(false);
   };
 
-  return (
+    return (
     <Paper
+      elevation={1}
       sx={{
-        height: "100%",
-        minHeight: 700,
-        borderRadius: 4,
+        height: 760,
+        borderRadius: 3,
         display: "flex",
         flexDirection: "column",
+        overflow: "hidden",
+        border: "1px solid #E5E7EB",
+        bgcolor: "#FFFFFF",
       }}
     >
+      {/* Header */}
       <Box
         sx={{
           p: 2,
-          borderBottom: "1px solid #ECECEC",
+          bgcolor: "#F8FAFC",
+          borderBottom: "1px solid #E5E7EB",
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
         }}
       >
-        <Typography variant="h6" fontWeight={700}>
-          AI Assistant
-        </Typography>
+        <Avatar
+          sx={{
+            bgcolor: "#2563EB",
+            width: 42,
+            height: 42,
+          }}
+        >
+          <SmartToyIcon />
+        </Avatar>
 
-        <Typography variant="body2">
-          Log interactions naturally
-        </Typography>
+        <Box>
+          <Typography
+            variant="subtitle1"
+            sx={{ fontWeight: 700 }}
+          >
+            AI CRM Assistant
+          </Typography>
+
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            Powered by Groq + LangGraph
+          </Typography>
+        </Box>
       </Box>
 
+      {/* Chat */}
       <Box
         sx={{
           flex: 1,
           overflowY: "auto",
           p: 2,
+          bgcolor: "#FBFCFE",
         }}
       >
         <Stack spacing={2}>
           {messages.map((msg, index) => (
             <Box
               key={index}
-              display="flex"
-              justifyContent={
-                msg.role === "user"
-                  ? "flex-end"
-                  : "flex-start"
-              }
-              gap={2}
+              sx={{
+                display: "flex",
+                justifyContent:
+                  msg.role === "user"
+                    ? "flex-end"
+                    : "flex-start",
+                gap: 2,
+              }}
             >
               {msg.role === "assistant" && (
                 <Avatar sx={{ bgcolor: "#2563EB" }}>
@@ -131,21 +277,28 @@ export default function ChatPanel({ setAiData }: Props) {
               )}
 
               <Paper
+                elevation={0}
                 sx={{
                   p: 2,
                   borderRadius: 3,
                   maxWidth: 320,
+                  border:
+                    msg.role === "assistant"
+                      ? "1px solid #E5E7EB"
+                      : "none",
                   bgcolor:
                     msg.role === "assistant"
-                      ? "#F5F7FB"
+                      ? "#FFFFFF"
                       : "#2563EB",
                   color:
                     msg.role === "assistant"
-                      ? "black"
-                      : "white",
+                      ? "#111827"
+                      : "#FFFFFF",
                 }}
               >
-                <Typography>{msg.content}</Typography>
+                <Typography variant="body2">
+                  {msg.content}
+                </Typography>
               </Paper>
 
               {msg.role === "user" && (
@@ -157,27 +310,88 @@ export default function ChatPanel({ setAiData }: Props) {
           ))}
 
           {loading && (
-            <Box display="flex" justifyContent="center">
-              <CircularProgress size={24} />
+            <Box
+              display="flex"
+              alignItems="center"
+              gap={2}
+            >
+              <CircularProgress size={18} />
+
+              <Typography variant="body2">
+                AI is analyzing your interaction...
+              </Typography>
             </Box>
           )}
+
+          <div ref={bottomRef}></div>
         </Stack>
       </Box>
 
+      {/* Footer */}
       <Box
         sx={{
+          borderTop: "1px solid #E5E7EB",
+          bgcolor: "#FFFFFF",
           p: 2,
-          borderTop: "1px solid #ECECEC",
         }}
       >
-        <Stack direction="row" spacing={2}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+        >
+          Quick Prompts
+        </Typography>
+
+        <Stack
+          direction="row"
+          spacing={1}
+          flexWrap="wrap"
+          sx={{ my: 1 }}
+        >
+          <Chip
+            label="Log Meeting"
+            clickable
+            onClick={() =>
+              setMessage(
+                "I met Dr Sharma yesterday and discussed diabetes medicine."
+              )
+            }
+          />
+
+          <Chip
+            label="Search HCP"
+            clickable
+            onClick={() =>
+              setMessage("Search Dr Sharma")
+            }
+          />
+
+          <Chip
+            label="Summarize"
+            clickable
+            onClick={() =>
+              setMessage("Summarize interaction")
+            }
+          />
+        </Stack>
+
+        <Stack
+          direction="row"
+          spacing={2}
+        >
           <TextField
             fullWidth
+            size="small"
             value={message}
-            placeholder="Describe your interaction..."
-            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Describe today's interaction..."
+            onChange={(e) =>
+              setMessage(e.target.value)
+            }
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (
+                e.key === "Enter" &&
+                !loading
+              ) {
                 handleSend();
               }
             }}
@@ -185,8 +399,15 @@ export default function ChatPanel({ setAiData }: Props) {
 
           <Button
             variant="contained"
-            onClick={handleSend}
             disabled={loading}
+            onClick={handleSend}
+            sx={{
+              minWidth: 120,
+              borderRadius: 2,
+              textTransform: "none",
+              fontWeight: 600,
+            }}
+            startIcon={<SendIcon />}
           >
             Send
           </Button>

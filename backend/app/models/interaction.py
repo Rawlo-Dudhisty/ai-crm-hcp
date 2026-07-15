@@ -1,25 +1,26 @@
 from sqlalchemy import Column, Integer, String, Date, Time, Text, ForeignKey
 from app.database.database import Base
 
+
 class Interaction(Base):
     __tablename__ = "interactions"
 
     id = Column(Integer, primary_key=True, index=True)
 
-    hcp_id = Column(Integer, ForeignKey("hcps.id"))
+    hcp_id = Column(Integer, ForeignKey("hcps.id"), nullable=False)
 
-    interaction_type = Column(String(50))
+    interaction_type = Column(String(50), nullable=True)
 
-    interaction_date = Column(Date)
+    interaction_date = Column(Date, nullable=True)
 
-    interaction_time = Column(Time)
+    interaction_time = Column(Time, nullable=True)
 
-    discussion = Column(Text)
+    discussion = Column(Text, nullable=True)
 
-    summary = Column(Text)
+    summary = Column(Text, nullable=True)
 
-    sentiment = Column(String(50))
+    sentiment = Column(String(50), nullable=True)
 
-    outcome = Column(Text)
+    outcome = Column(Text, nullable=True)
 
-    follow_up = Column(Text)
+    follow_up = Column(Text, nullable=True)

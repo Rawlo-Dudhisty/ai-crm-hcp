@@ -1,39 +1,26 @@
-from langchain_core.tools import tool
-from sqlalchemy.orm import Session
-
-from app.database.database import SessionLocal
-from app.models.hcp import HCP
+from app.agents.state import AgentState
+from app.tools.search_hcp_service import search_hcp
 
 
-@tool
-def search_hcp(name: str):
-    """
-    Search an HCP by name.
-    """
+def search_hcp_tool(state: AgentState):
 
-    db: Session = SessionLocal()
+    print("========== SEARCH HCP TOOL ==========")
 
-    try:
+    name = state["fields"].get("name", "")
 
-        hcp = (
-            db.query(HCP)
-            .filter(HCP.name.ilike(f"%{name}%"))
-            .first()
-        )
+    print("Searching:", name)
 
-        if not hcp:
-            return {
-                "status": "not_found"
-            }
+    result = search_hcp.invoke({"name": name})
 
-        return {
-            "status": "found",
-            "id": hcp.id,
-            "name": hcp.name,
-            "specialization": hcp.specialization,
-            "hospital": hcp.hospital,
-            "city": hcp.city,
-        }
+    print("RESULT FROM DATABASE:")
+    print(result)
 
-    finally:
-        db.close()
+    state["response"] = {
+        "action": "search_hcp",
+        "result": result,
+    }
+
+    print("FINAL RESPONSE:")
+    print(state["response"])
+
+    return state

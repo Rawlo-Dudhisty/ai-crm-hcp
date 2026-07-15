@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 import { saveInteraction } from "../services/interactionService";
 
 import {
@@ -42,28 +41,51 @@ interface Props {
 }
 
 export default function InteractionForm({ aiData }: Props) {
-  const {
-    register,
-    handleSubmit,
-    reset,
-  } = useForm<InteractionData>();
+  const [formData, setFormData] = useState<InteractionData>({
+    hcp_name: "",
+    interaction_type: "Meeting",
+    interaction_date: "",
+    interaction_time: "",
+    attendees: "",
+    discussion: "",
+    materials_shared: "",
+    samples_distributed: "",
+    sentiment: "",
+    outcome: "",
+    follow_up: "",
+  });
 
   useEffect(() => {
-    if (aiData) {
-      reset({
-        hcp_name: aiData.hcp_name || "",
-        interaction_type: aiData.interaction_type || "Meeting",
-        discussion: aiData.discussion || "",
-        sentiment: aiData.sentiment || "",
-        outcome: aiData.outcome || "",
-        follow_up: aiData.follow_up || "",
-      });
-    }
-  }, [aiData, reset]);
+    if (!aiData) return;
 
-  const onSubmit = async (data: InteractionData) => {
+    if (aiData.edit) {
+      setFormData((prev) => ({
+        ...prev,
+        [aiData.field]: aiData.value,
+      }));
+      return;
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      ...aiData,
+    }));
+  }, [aiData]);
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const onSubmit = async () => {
     try {
-      await saveInteraction(data);
+      await saveInteraction(formData);
       alert("Interaction Saved Successfully");
     } catch (err) {
       console.error(err);
@@ -72,18 +94,27 @@ export default function InteractionForm({ aiData }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+    >
       <Paper
-        elevation={2}
+        elevation={1}
         sx={{
-          p: 3,
+          p: 4,
           borderRadius: 3,
+          border: "1px solid #E5E7EB",
+          bgcolor: "#FFFFFF",
         }}
       >
         <Typography
           variant="h6"
-          fontWeight={700}
-          mb={3}
+          sx={{
+            fontWeight: 700,
+            mb: 3,
+          }}
         >
           Interaction Details
         </Typography>
@@ -99,101 +130,182 @@ export default function InteractionForm({ aiData }: Props) {
           }}
         >
           <TextField
-            label="HCP Name"
             fullWidth
-            {...register("hcp_name")}
+            label="HCP Name"
+            name="hcp_name"
+            value={formData.hcp_name}
+            onChange={handleChange}
           />
 
           <TextField
             select
-            label="Interaction Type"
             fullWidth
-            defaultValue="Meeting"
-            {...register("interaction_type")}
+            label="Interaction Type"
+            name="interaction_type"
+            value={formData.interaction_type}
+            onChange={handleChange}
           >
             {interactionTypes.map((item) => (
-              <MenuItem
-                key={item}
-                value={item}
-              >
+              <MenuItem key={item} value={item}>
                 {item}
               </MenuItem>
             ))}
           </TextField>
 
           <TextField
-            label="Date"
-            type="date"
             fullWidth
-            InputLabelProps={{ shrink: true }}
-            {...register("interaction_date")}
+            type="date"
+            label="Date"
+            name="interaction_date"
+            value={formData.interaction_date}
+            onChange={handleChange}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+            }}
           />
 
           <TextField
-            label="Time"
-            type="time"
             fullWidth
-            InputLabelProps={{ shrink: true }}
-            {...register("interaction_time")}
+            type="time"
+            label="Time"
+            name="interaction_time"
+            value={formData.interaction_time}
+            onChange={handleChange}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+            }}
           />
 
           <Box sx={{ gridColumn: "1 / -1" }}>
             <TextField
               fullWidth
               label="Attendees"
-              {...register("attendees")}
+              name="attendees"
+              value={formData.attendees}
+              onChange={handleChange}
             />
           </Box>
 
           <Box sx={{ gridColumn: "1 / -1" }}>
             <TextField
+              fullWidth
               multiline
               rows={4}
-              fullWidth
               label="Discussion"
-              {...register("discussion")}
+              name="discussion"
+              value={formData.discussion}
+              onChange={handleChange}
             />
           </Box>
 
           <Divider sx={{ gridColumn: "1 / -1" }} />
 
-          <Box sx={{ gridColumn: "1 / -1" }}>
-            <Typography fontWeight={600}>
-              Summarize from Voice Note
+          <Box
+            sx={{
+              gridColumn: "1 / -1",
+              p: 2,
+              border: "1px dashed #CBD5E1",
+              borderRadius: 2,
+              bgcolor: "#F8FAFC",
+            }}
+          >
+            <Typography
+              variant="subtitle1"
+              sx={{ fontWeight: 700 }}
+            >
+              🎤 Summarize from Voice Note
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mb: 2 }}
+            >
+              Upload an audio recording to generate an AI summary.
             </Typography>
 
             <Button
               variant="outlined"
-              sx={{ mt: 1 }}
+              component="label"
             >
               Upload Audio
+
+              <input
+                hidden
+                type="file"
+                accept="audio/*"
+              />
             </Button>
           </Box>
-
-          <Box sx={{ gridColumn: "1 / -1" }}>
+                    {/* Materials Shared */}
+          <Box
+            sx={{
+              gridColumn: "1 / -1",
+              display: "flex",
+              gap: 2,
+            }}
+          >
             <TextField
               fullWidth
               label="Materials Shared"
-              {...register("materials_shared")}
+              name="materials_shared"
+              value={formData.materials_shared}
+              onChange={handleChange}
             />
+
+            <Button
+              variant="outlined"
+              sx={{
+                minWidth: 130,
+                textTransform: "none",
+              }}
+            >
+              Search/Add
+            </Button>
           </Box>
 
-          <Box sx={{ gridColumn: "1 / -1" }}>
+          {/* Samples Distributed */}
+          <Box
+            sx={{
+              gridColumn: "1 / -1",
+              display: "flex",
+              gap: 2,
+            }}
+          >
             <TextField
               fullWidth
               label="Samples Distributed"
-              {...register("samples_distributed")}
+              name="samples_distributed"
+              value={formData.samples_distributed}
+              onChange={handleChange}
             />
+
+            <Button
+              variant="outlined"
+              sx={{
+                minWidth: 130,
+                textTransform: "none",
+              }}
+            >
+              Add Sample
+            </Button>
           </Box>
 
+          {/* HCP Sentiment */}
           <Box sx={{ gridColumn: "1 / -1" }}>
-            <FormLabel>
+            <FormLabel sx={{ mb: 1 }}>
               HCP Sentiment
             </FormLabel>
 
             <RadioGroup
               row
-              {...register("sentiment")}
+              name="sentiment"
+              value={formData.sentiment}
+              onChange={handleChange}
             >
               <FormControlLabel
                 value="Positive"
@@ -215,50 +327,76 @@ export default function InteractionForm({ aiData }: Props) {
             </RadioGroup>
           </Box>
 
+          {/* Outcome */}
           <Box sx={{ gridColumn: "1 / -1" }}>
             <TextField
+              fullWidth
               multiline
               rows={3}
-              fullWidth
               label="Outcome"
-              {...register("outcome")}
+              name="outcome"
+              value={formData.outcome}
+              onChange={handleChange}
             />
           </Box>
 
+          {/* Follow-up */}
           <Box sx={{ gridColumn: "1 / -1" }}>
             <TextField
+              fullWidth
               multiline
               rows={3}
-              fullWidth
               label="Follow-up"
-              {...register("follow_up")}
+              name="follow_up"
+              value={formData.follow_up}
+              onChange={handleChange}
             />
           </Box>
 
+          {/* AI Suggested Follow-up */}
           <Box
             sx={{
               gridColumn: "1 / -1",
               bgcolor: "#EEF6FF",
+              border: "1px solid #BFDBFE",
               borderRadius: 2,
-              p: 2,
+              p: 2.5,
             }}
           >
-            <Typography fontWeight={700}>
-              AI Suggested Follow-up
+            <Typography
+              variant="subtitle1"
+              sx={{
+                fontWeight: 700,
+                color: "#2563EB",
+                mb: 1,
+              }}
+            >
+              🤖 AI Suggested Follow-up
             </Typography>
 
-            <Typography variant="body2">
-              {aiData?.follow_up ||
-                "AI recommendation will appear here."}
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              {formData.follow_up ||
+                "AI recommendation will appear here after analysis."}
             </Typography>
           </Box>
 
+          {/* Save Button */}
           <Box sx={{ gridColumn: "1 / -1" }}>
             <Button
               fullWidth
               variant="contained"
               size="large"
               type="submit"
+              sx={{
+                py: 1.6,
+                borderRadius: 2,
+                fontWeight: 700,
+                fontSize: 16,
+                textTransform: "none",
+              }}
             >
               Save Interaction
             </Button>

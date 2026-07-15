@@ -1,9 +1,14 @@
 from app.agents.state import AgentState
 
+
 def save_interaction_tool(state: AgentState):
+    print("========== SAVE INTERACTION TOOL ==========")
 
-    print("Saving interaction...")
+    state["response"] = {
+        "action": "save_interaction",
+        "message": "Interaction Saved Successfully"
+    }
 
-    state["response"] = "Interaction Saved"
+    print(state["response"])
 
     return state
