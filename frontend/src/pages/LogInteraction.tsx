@@ -4,14 +4,19 @@ import {
   Typography,
   Breadcrumbs,
   Link,
+  Chip,
+  Stack,
 } from "@mui/material";
 
 import Header from "../components/Header";
 import InteractionForm from "../components/InteractionForm";
 import ChatPanel from "../components/ChatPanel";
 
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import MedicalServicesIcon from "@mui/icons-material/MedicalServices";
+
 export default function LogInteraction() {
-  const [aiData, setAiData] = useState(null);
+  const [aiData, setAiData] = useState<any>(null);
 
   return (
     <>
@@ -20,7 +25,8 @@ export default function LogInteraction() {
       <Box
         sx={{
           minHeight: "100vh",
-          bgcolor: "#F5F7FB",
+          background:
+            "linear-gradient(180deg, #F8FAFC 0%, #EEF4FF 100%)",
           px: {
             xs: 2,
             md: 4,
@@ -36,34 +42,48 @@ export default function LogInteraction() {
             color="inherit"
             href="#"
           >
-            Dashboard
           </Link>
-
-          <Typography color="text.primary">
-            Log Interaction
-          </Typography>
         </Breadcrumbs>
 
-        {/* Page Title */}
-        <Typography
-          variant="h4"
-          sx={{
-            fontWeight: 700,
-            color: "#111827",
-            mb: 0.5,
-          }}
+        {/* Title */}
+        <Stack
+          direction="row"
+          spacing={2}
+          alignItems="center"
+          sx={{ mb: 1 }}
         >
-          Log HCP Interaction
-        </Typography>
+          <MedicalServicesIcon
+            sx={{
+              fontSize: 38,
+              color: "#2563EB",
+            }}
+          />
+
+          <Typography
+            variant="h4"
+            sx={{
+              fontWeight: 700,
+              color: "#111827",
+            }}
+          >
+            Log HCP Interaction
+          </Typography>
+
+          <Chip
+            icon={<AutoAwesomeIcon />}
+            label="AI Powered"
+            color="primary"
+          />
+        </Stack>
 
         <Typography
           variant="body1"
           color="text.secondary"
           sx={{
             mb: 4,
+            maxWidth: 750,
           }}
         >
-          Record and manage Healthcare Professional interactions using AI assistance.
         </Typography>
 
         {/* Main Layout */}

@@ -23,6 +23,7 @@ const interactionTypes = [
 ];
 
 interface InteractionData {
+  [key: string]: string;
   hcp_name: string;
   interaction_type: string;
   interaction_date: string;
@@ -36,8 +37,14 @@ interface InteractionData {
   follow_up: string;
 }
 
+type AiData = Partial<InteractionData> & {
+  edit?: boolean;
+  field?: keyof InteractionData;
+  value?: string;
+};
+
 interface Props {
-  aiData: any;
+  aiData?: AiData | null;
 }
 
 export default function InteractionForm({ aiData }: Props) {
@@ -58,18 +65,38 @@ export default function InteractionForm({ aiData }: Props) {
   useEffect(() => {
     if (!aiData) return;
 
-    if (aiData.edit) {
-      setFormData((prev) => ({
-        ...prev,
-        [aiData.field]: aiData.value,
-      }));
+    // Avoid synchronous setState in effect to prevent cascading renders
+    // schedule update asynchronously
+    if (aiData.edit && aiData.field) {
+      const { field, value } = aiData;
+
+      setTimeout(() => {
+        setFormData((prev) => ({
+          ...prev,
+          [field]: value ?? "",
+        }));
+      }, 0);
       return;
     }
 
-    setFormData((prev) => ({
-      ...prev,
-      ...aiData,
-    }));
+    setTimeout(() => {
+      setFormData((prev) => {
+        const newData: InteractionData = { ...prev };
+
+        // copy over provided aiData fields, defaulting undefined to empty string
+        Object.keys(aiData).forEach((key) => {
+          const k = key as keyof InteractionData;
+          const v = (aiData as Partial<InteractionData>)[k];
+          if (v === undefined) {
+            newData[k] = "";
+          } else {
+            newData[k] = v;
+          }
+        });
+
+        return newData;
+      });
+    }, 0);
   }, [aiData]);
 
   const handleChange = (

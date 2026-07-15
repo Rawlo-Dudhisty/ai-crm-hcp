@@ -9,6 +9,7 @@ import {
 
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
 export default function Header() {
   return (
@@ -16,9 +17,9 @@ export default function Header() {
       position="static"
       elevation={0}
       sx={{
-        bgcolor: "#FFFFFF",
-        color: "#111827",
-        borderBottom: "1px solid #E5E7EB",
+        background:
+          "linear-gradient(90deg, #2563EB 0%, #1D4ED8 50%, #1E40AF 100%)",
+        color: "#FFFFFF",
       }}
     >
       <Toolbar
@@ -28,13 +29,13 @@ export default function Header() {
           minHeight: 72,
         }}
       >
-        {/* Left Side */}
+        {/* Left */}
         <Box display="flex" alignItems="center" gap={2}>
           <Avatar
             sx={{
-              bgcolor: "#2563EB",
-              width: 42,
-              height: 42,
+              bgcolor: "rgba(255,255,255,0.15)",
+              width: 46,
+              height: 46,
             }}
           >
             <SmartToyIcon />
@@ -45,7 +46,7 @@ export default function Header() {
               variant="h6"
               sx={{
                 fontWeight: 700,
-                color: "#111827",
+                color: "#FFFFFF",
               }}
             >
               AI CRM
@@ -54,7 +55,7 @@ export default function Header() {
             <Typography
               variant="body2"
               sx={{
-                color: "#6B7280",
+                color: "rgba(255,255,255,0.85)",
               }}
             >
               Healthcare Professional Module
@@ -62,18 +63,22 @@ export default function Header() {
           </Box>
         </Box>
 
-        {/* Right Side */}
+        {/* Right */}
         <Box display="flex" alignItems="center" gap={2}>
           <Chip
+            icon={<AutoAwesomeIcon />}
             label="AI Enabled"
-            color="primary"
-            size="small"
+            sx={{
+              bgcolor: "#FFFFFF",
+              color: "#2563EB",
+              fontWeight: 600,
+            }}
           />
 
           <Avatar
             sx={{
-              bgcolor: "#F3F4F6",
-              color: "#374151",
+              bgcolor: "rgba(255,255,255,0.15)",
+              color: "#FFFFFF",
             }}
           >
             <AccountCircleIcon />

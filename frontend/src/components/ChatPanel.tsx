@@ -36,6 +36,14 @@ interface AiEditData {
 
 type AiData = AiFormData | AiEditData;
 
+interface HcpSearchResult {
+  success: boolean;
+  hcp_name?: string;
+  hospital?: string;
+  specialization?: string;
+  city?: string;
+  [key: string]: unknown;
+}
 interface Props {
   setAiData: (data: AiData) => void;
 }
@@ -117,7 +125,7 @@ Describe today's meeting to begin.`,
         ]);
       } // Search HCP
 else if (response.action === "search_hcp") {
-  const result = response.result as any;
+  const result = response.result as HcpSearchResult | undefined;
 
   if (result?.success) {
     setMessages((prev) => [
@@ -311,9 +319,11 @@ else {
 
           {loading && (
             <Box
-              display="flex"
-              alignItems="center"
-              gap={2}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+              }}
             >
               <CircularProgress size={18} />
 
@@ -345,8 +355,12 @@ else {
         <Stack
           direction="row"
           spacing={1}
-          flexWrap="wrap"
-          sx={{ my: 1 }}
+          useFlexGap
+          sx={{
+            flexWrap: "wrap",
+            gap: 1,
+            my: 1,
+  }}
         >
           <Chip
             label="Log Meeting"
