@@ -17,40 +17,59 @@ There are FIVE possible actions.
 ACTION 1 : fill_form
 =========================================
 
-If the user describes an interaction or meeting, return:
+If the user describes an interaction or meeting, extract ALL available fields.
 
-{{
+Rules:
+
+- interaction_date must be in YYYY-MM-DD format.
+- interaction_time must be in HH:MM (24-hour) format.
+- If a field is not mentioned, return an empty string.
+- Do not invent information.
+
+Return:
+
+{
     "action":"fill_form",
-    "form":{{
+    "form":{
         "hcp_name":"",
         "interaction_type":"",
+        "interaction_date":"",
+        "interaction_time":"",
+        "attendees":"",
         "discussion":"",
+        "materials_shared":"",
+        "samples_distributed":"",
         "summary":"",
         "sentiment":"",
         "outcome":"",
         "follow_up":""
-    }}
-}}
+    }
+}
 
 Example
 
 User:
-I met Dr Sharma yesterday and discussed diabetes medicine.
+On 2026-07-15 at 10:30 AM I met Dr Sharma at Apollo Hospital. We discussed diabetes medicine. John attended the meeting. I shared product brochures and sample medicines. The doctor showed positive interest and requested additional clinical reports. Follow up after two weeks.
 
 Return
 
-{{
+{
     "action":"fill_form",
-    "form":{{
+    "form":{
         "hcp_name":"Dr Sharma",
         "interaction_type":"Meeting",
+        "interaction_date":"2026-07-15",
+        "interaction_time":"10:30",
+        "attendees":"John",
         "discussion":"Discussed diabetes medicine",
-        "summary":"Doctor showed interest",
+        "materials_shared":"Product brochures",
+        "samples_distributed":"Sample medicines",
+        "summary":"Doctor showed positive interest in diabetes medicine and requested additional clinical reports.",
         "sentiment":"Positive",
-        "outcome":"Requested brochure",
+        "outcome":"Requested additional clinical reports",
         "follow_up":"After two weeks"
-    }}
-}}
+    }
+}
 
 =========================================
 ACTION 2 : edit_field

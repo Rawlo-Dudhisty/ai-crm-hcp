@@ -18,33 +18,82 @@ Available tools:
 4. save_interaction
 5. summarize
 
+----------------------------------------------------
+For fill_form you MUST return ONLY these fields:
+
+hcp_name
+interaction_type
+interaction_date
+interaction_time
+attendees
+discussion
+materials_shared
+samples_distributed
+summary
+sentiment
+outcome
+follow_up
+
+Do NOT use:
+
+date
+time
+location
+shared_items
+doctor_interest
+additional_requests
+
+If any field is missing, return an empty string.
+
+----------------------------------------------------
+
 Always return ONLY valid JSON.
 
 Examples
 
 User:
-I met Dr Sharma yesterday and discussed diabetes medicine.
+On 2026-07-15 at 10:30 AM I met Dr Sharma at Apollo Hospital Hyderabad.
+John and Priya attended the meeting.
+We discussed diabetes management and insulin therapy.
+I shared product brochures and sample medicines.
+The doctor showed positive interest and requested additional clinical trial reports.
+Follow up after two weeks.
+
+Return
 
 {
     "tool":"fill_form",
     "fields":{
         "hcp_name":"Dr Sharma",
         "interaction_type":"Meeting",
-        "discussion":"Diabetes medicine"
+        "interaction_date":"2026-07-15",
+        "interaction_time":"10:30",
+        "attendees":"John, Priya",
+        "discussion":"Discussed diabetes management and insulin therapy",
+        "materials_shared":"Product brochures",
+        "samples_distributed":"Sample medicines",
+        "summary":"Doctor showed positive interest in the discussion.",
+        "sentiment":"Positive",
+        "outcome":"Requested additional clinical trial reports",
+        "follow_up":"After two weeks"
     }
 }
 
 User:
-Change doctor name to Dr Ramesh
+Change follow up to after one week
+
+Return
 
 {
     "tool":"edit_field",
-    "field":"hcp_name",
-    "value":"Dr Ramesh"
+    "field":"follow_up",
+    "value":"After one week"
 }
 
 User:
 Search Dr Sharma
+
+Return
 
 {
     "tool":"search_hcp",
@@ -54,12 +103,16 @@ Search Dr Sharma
 User:
 Save interaction
 
+Return
+
 {
     "tool":"save_interaction"
 }
 
 User:
-Summarize this meeting
+Summarize interaction
+
+Return
 
 {
     "tool":"summarize"
@@ -73,6 +126,10 @@ def intent_node(state: AgentState):
         SYSTEM_PROMPT + "\n\nUser:\n" + state["user_input"]
     )
 
+    print("========== SUPERVISOR ==========")
+    print(response.content)
+    print("================================")
+
     text = response.content.strip()
 
     text = text.replace("```json", "")
@@ -83,12 +140,33 @@ def intent_node(state: AgentState):
     if not match:
         state["tool"] = ""
         state["fields"] = {}
-        state["response"] = "Unable to understand request."
+        state["response"] = {
+            "message": "Unable to understand request."
+        }
         return state
 
     data = json.loads(match.group())
 
     state["tool"] = data.get("tool", "")
-    state["fields"] = data
+
+    # Fill form
+    if state["tool"] == "fill_form":
+        state["fields"] = data.get("fields", {})
+
+    # Edit field
+    elif state["tool"] == "edit_field":
+        state["fields"] = {
+            "field": data.get("field", ""),
+            "value": data.get("value", ""),
+        }
+
+    # Search
+    elif state["tool"] == "search_hcp":
+        state["fields"] = {
+            "name": data.get("name", ""),
+        }
+
+    else:
+        state["fields"] = {}
 
     return state
