@@ -1,66 +1,97 @@
-# AI CRM - HCP Interaction Management System
+# 🏥 AI CRM - Healthcare Professional (HCP) Interaction Management System
 
-An AI-powered Customer Relationship Management (CRM) system for Healthcare Professionals (HCPs). This application enables medical representatives to log doctor interactions using natural language. The AI automatically extracts structured information, fills interaction forms, searches HCP records, generates summaries, and stores interactions in PostgreSQL.
-
----
-
-## Features
-
-- AI-powered interaction logging
-- Automatic form filling using Natural Language Processing
-- Edit interaction fields using AI
-- Search Healthcare Professionals (HCP)
-- AI-generated interaction summary
-- Save interactions to PostgreSQL
-- Responsive React dashboard
-- FastAPI REST APIs
-- LangGraph-based AI workflow
-- Groq LLM integration
+An AI-powered Customer Relationship Management (CRM) system for Healthcare Professionals (HCPs). This application enables medical representatives to log doctor interactions using natural language. The AI automatically extracts structured information, fills interaction forms, edits fields, searches HCP records, generates summaries, and stores interactions in PostgreSQL.
 
 ---
 
-## Tech Stack
+## 🚀 Features
 
-Frontend
+- 🤖 AI-powered interaction logging
+- 📝 Automatic interaction form filling using Natural Language Processing
+- ✏️ Edit interaction details using AI
+- 🔍 Search Healthcare Professionals (HCPs)
+- 📄 AI-generated interaction summaries
+- 💾 Save interactions to PostgreSQL
+- 📊 Responsive React dashboard
+- ⚡ FastAPI REST APIs
+- 🧠 LangGraph-based workflow
+- 🚀 Groq Llama 3.3 integration
+- 📚 Swagger API documentation
+
+---
+
+## 🛠️ Tech Stack
+
+### Frontend
 
 - React.js
 - TypeScript
-- Material UI
+- Material UI (MUI)
 - Axios
 
-Backend
+### Backend
 
 - FastAPI
 - Python
 - SQLAlchemy
 - Pydantic
 
-Database
+### Database
 
 - PostgreSQL
 
-AI Technologies
+### AI & NLP
 
-- Groq Llama 3.3 70B
 - LangGraph
 - LangChain
+- Groq (Llama 3.3 70B)
+
+### Tools
+
+- Git
+- GitHub
+- pgAdmin 4
+- Visual Studio Code
 
 ---
 
-## Project Structure
+## 🏗️ System Architecture
 
+```text
+                    React Frontend
+                           │
+                           │ Axios
+                           ▼
+                     FastAPI Backend
+                           │
+                           ▼
+                  LangGraph Supervisor
+                           │
+        ┌──────────┬──────────┬──────────┬──────────┐
+        │          │          │          │          │
+        ▼          ▼          ▼          ▼          ▼
+   Fill Form   Edit Field  Search HCP  Summary   Save Data
+        │
+        ▼
+ PostgreSQL Database
+```
 
+---
+
+## 📁 Project Structure
+
+```text
 AI-CRM-HCP/
 │
 ├── backend/
 │   ├── app/
-│   │   ├── api/
 │   │   ├── agents/
-│   │   ├── tools/
+│   │   ├── api/
+│   │   ├── database/
 │   │   ├── models/
 │   │   ├── schemas/
 │   │   ├── services/
-│   │   ├── database/
+│   │   ├── tools/
 │   │   └── main.py
 │   │
 │   ├── requirements.txt
@@ -76,53 +107,85 @@ AI-CRM-HCP/
 │   └── package.json
 │
 └── README.md
+```
 
+---
 
+## ⚙️ Installation
 
-## Installation
-
-### Clone Repository
+### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/YOUR_USERNAME/ai-crm-hcp.git
+
 cd ai-crm-hcp
 ```
 
 ---
 
-## Backend Setup
+### 2. Backend Setup
+
+Create a virtual environment.
 
 ```bash
-cd backend
-
 python -m venv venv
+```
 
-# Windows
+Activate it.
+
+#### Windows
+
+```bash
 venv\Scripts\activate
+```
 
+#### Linux / macOS
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies.
+
+```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file:
+---
 
+### 3. Configure Environment Variables
 
+Create a `.env` file.
+
+```env
 DATABASE_URL=postgresql://username:password@localhost:5432/AI_CRM
+
 GROQ_API_KEY=YOUR_GROQ_API_KEY
+```
 
+---
 
-Run the backend:
+### 4. Run the Backend
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Backend URL: http://127.0.0.1:8000
+Backend:
 
-Swagger Documentation: http://127.0.0.1:8000/docs
+```text
+http://127.0.0.1:8000
+```
+
+Swagger:
+
+```text
+http://127.0.0.1:8000/docs
+```
 
 ---
 
-## Frontend Setup
+### 5. Frontend Setup
 
 ```bash
 cd frontend
@@ -132,56 +195,47 @@ npm install
 npm run dev
 ```
 
-Frontend URL: `http://localhost:5173`
+Frontend:
 
----
-
-## AI Workflow
-
-```
-User Prompt
-      │
-      ▼
-FastAPI API
-      │
-      ▼
-LangGraph Supervisor
-      │
-      ├───────────────┐
-      ▼               ▼
-Fill Form        Edit Field
-      │               │
-      ▼               ▼
-Search HCP      Generate Summary
-      │
-      ▼
-Save Interaction
-      │
-      ▼
-PostgreSQL
+```text
+http://localhost:5173
 ```
 
 ---
 
-## API Endpoints
+## 🤖 AI Workflow
 
-### Chat
+The AI Assistant understands natural language and routes requests using LangGraph.
 
-```
+Supported actions include:
+
+- Fill Interaction Form
+- Edit Interaction Fields
+- Search HCP
+- Generate Summary
+- Save Interaction
+
+---
+
+## 📌 API Endpoints
+
+### Chat API
+
+```text
 POST /chat
 ```
 
-### HCP
+### HCP API
 
-```
+```text
 POST /hcps
 GET /hcps
 GET /hcps/search/{name}
 ```
 
-### Interactions
+### Interaction API
 
-```
+```text
 POST /interactions
 GET /interactions
 GET /interactions/{id}
@@ -189,9 +243,9 @@ GET /interactions/{id}
 
 ---
 
-## Sample Prompt
+## 💬 Example Prompt
 
-```
+```text
 Yesterday I met Dr Sharma at Apollo Hospital.
 
 We discussed diabetes medicine and clinical trial results.
@@ -201,41 +255,59 @@ The doctor showed positive interest and requested additional brochures.
 Follow up after two weeks.
 ```
 
+The AI automatically extracts:
+
+- HCP Name
+- Interaction Type
+- Discussion
+- Sentiment
+- Outcome
+- Follow-up
+- Summary
+
 ---
 
-## Screenshots
+## 📸 Screenshots
+
+Add screenshots here.
 
 - Dashboard
-- AI Chat Assistant
+- AI Assistant
 - Interaction Form
 - PostgreSQL Database
-- Swagger API
-
-(Add screenshots here if available.)
+- Swagger Documentation
 
 ---
 
-## Future Enhancements
+## 🔮 Future Enhancements
 
-- Voice-to-text interaction logging
-- Authentication & authorization
-- Dashboard analytics
-- File upload support
-- Email reminders
-- Calendar integration
+- Voice-to-Text Interaction Logging
+- Authentication & Authorization
+- Analytics Dashboard
+- Calendar Integration
+- Email Notifications
+- Mobile Responsive Design
+- File Upload Support
 
 ---
 
-## Author
+## 👨‍💻 Author
 
-**Rawlo Dudhisty**
+Rawlo Dudhisty
 
-B.Tech Computer Science & Engineering
+B.Tech – Computer Science & Engineering
 
 Full Stack Developer | AI Enthusiast
 
+- GitHub: [https://github.com/YOUR_USERNAME](https://github.com/YOUR_USERNAME)
+- LinkedIn: [https://linkedin.com/in/YOUR_LINKEDIN](https://linkedin.com/in/YOUR_LINKEDIN)
+
 ---
 
-## License
+## 📄 License
 
-This project is developed for educational and internship assignment purposes.
+This project was developed for educational and internship assignment purposes.
+
+---
+
+⭐ If you found this project useful, consider giving it a star.
