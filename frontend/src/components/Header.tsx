@@ -8,80 +8,143 @@ import {
 } from "@mui/material";
 
 import SmartToyIcon from "@mui/icons-material/SmartToy";
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
 export default function Header() {
+  const today = new Date().toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
   return (
     <AppBar
-      position="static"
+      position="fixed" // Changed from sticky to fixed for perfect dashboard docking
       elevation={0}
       sx={{
+        zIndex: (theme) => theme.zIndex.drawer + 1, // Ensures header stays above the sidebar
         background:
-          "linear-gradient(90deg, #2563EB 0%, #1D4ED8 50%, #1E40AF 100%)",
+          "linear-gradient(135deg,#2563EB 0%,#1D4ED8 50%,#1E3A8A 100%)",
         color: "#FFFFFF",
+        backdropFilter: "blur(20px)",
+        borderBottom: "1px solid rgba(255,255,255,.12)",
+        boxShadow: "0 15px 40px rgba(37,99,235,.22)",
       }}
     >
       <Toolbar
         sx={{
+          minHeight: 82,
+          px: {
+            xs: 2,
+            md: 4,
+          },
           display: "flex",
           justifyContent: "space-between",
-          minHeight: 72,
         }}
       >
         {/* Left */}
-        <Box display="flex" alignItems="center" gap={2}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+          }}
+        >
           <Avatar
             sx={{
-              bgcolor: "rgba(255,255,255,0.15)",
-              width: 46,
-              height: 46,
+              width: 54,
+              height: 54,
+              bgcolor: "rgba(255,255,255,.15)",
+              border: "1px solid rgba(255,255,255,.25)",
+              boxShadow:
+                "0 0 20px rgba(255,255,255,.12)",
             }}
           >
-            <SmartToyIcon />
+            <SmartToyIcon
+              sx={{
+                fontSize: 30,
+              }}
+            />
           </Avatar>
 
           <Box>
             <Typography
-              variant="h6"
               sx={{
-                fontWeight: 700,
-                color: "#FFFFFF",
+                fontSize: 26,
+                fontWeight: 800,
+                letterSpacing: 1,
+                lineHeight: 1.1,
               }}
             >
               AI CRM
             </Typography>
 
             <Typography
-              variant="body2"
               sx={{
-                color: "rgba(255,255,255,0.85)",
+                fontSize: 13,
+                opacity: .9,
               }}
             >
-              Healthcare Professional Module
+              Healthcare Professional Interaction Management
+            </Typography>
+
+            <Typography
+              sx={{
+                fontSize: 11,
+                opacity: .75,
+              }}
+            >
+              AI Powered CRM • Version 1.0
             </Typography>
           </Box>
         </Box>
 
         {/* Right */}
-        <Box display="flex" alignItems="center" gap={2}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: 13,
+              opacity: .85,
+              display: {
+                xs: "none",
+                lg: "block",
+              },
+            }}
+          >
+            {today}
+          </Typography>
+
           <Chip
             icon={<AutoAwesomeIcon />}
-            label="AI Enabled"
+            label="AI Online"
             sx={{
-              bgcolor: "#FFFFFF",
-              color: "#2563EB",
-              fontWeight: 600,
+              bgcolor: "rgba(255,255,255,.15)",
+              color: "#FFFFFF",
+              border: "1px solid rgba(255,255,255,.2)",
+              fontWeight: 700,
+
+              "& .MuiChip-icon": {
+                color: "#4ADE80",
+              },
             }}
           />
 
           <Avatar
             sx={{
-              bgcolor: "rgba(255,255,255,0.15)",
-              color: "#FFFFFF",
+              width: 46,
+              height: 46,
+              bgcolor: "#FFFFFF",
+              color: "#2563EB",
+              fontWeight: 800,
             }}
           >
-            <AccountCircleIcon />
+            RD
           </Avatar>
         </Box>
       </Toolbar>

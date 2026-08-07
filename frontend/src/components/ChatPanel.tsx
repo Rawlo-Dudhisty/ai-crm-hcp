@@ -220,41 +220,43 @@ else {
     >
       {/* Header */}
       <Box
-        sx={{
-          p: 2,
-          bgcolor: "#F8FAFC",
-          borderBottom: "1px solid #E5E7EB",
-          display: "flex",
-          alignItems: "center",
-          gap: 2,
-        }}
-      >
-        <Avatar
-          sx={{
-            bgcolor: "#2563EB",
-            width: 42,
-            height: 42,
-          }}
-        >
-          <SmartToyIcon />
-        </Avatar>
+  sx={{
+    p: 2.5,
+    background: "linear-gradient(135deg,#2563EB,#1E40AF)",
+    color: "#fff",
+    display: "flex",
+    alignItems: "center",
+    gap: 2,
+  }}
+>
+  <Avatar
+    sx={{
+      bgcolor: "rgba(255,255,255,.2)",
+      backdropFilter: "blur(10px)",
+    }}
+  >
+    <SmartToyIcon />
+  </Avatar>
 
-        <Box>
-          <Typography
-            variant="subtitle1"
-            sx={{ fontWeight: 700 }}
-          >
-            AI CRM Assistant
-          </Typography>
+  <Box sx={{ flex: 1 }}>
+    <Typography variant="h6" sx={{ fontWeight: 700 }}>
+      AI Healthcare Assistant
+    </Typography>
 
-          <Typography
-            variant="caption"
-            color="text.secondary"
-          >
-            Powered by Groq + LangGraph
-          </Typography>
-        </Box>
-      </Box>
+    <Typography sx={{ fontSize: 13, opacity: 0.8 }}>
+      LangGraph • Groq AI • FastAPI
+    </Typography>
+  </Box>
+
+  <Chip
+    label="Online"
+    sx={{
+      bgcolor: "#22C55E",
+      color: "#fff",
+      fontWeight: 600,
+    }}
+  />
+</Box>
 
       {/* Chat */}
       <Box
@@ -262,7 +264,7 @@ else {
           flex: 1,
           overflowY: "auto",
           p: 2,
-          bgcolor: "#FBFCFE",
+          background:"linear-gradient(180deg,#F8FAFC,#EEF5FF)",
         }}
       >
         <Stack spacing={2}>
@@ -288,7 +290,8 @@ else {
                 elevation={0}
                 sx={{
                   p: 2,
-                  borderRadius: 3,
+                  borderRadius:4,
+                  boxShadow:"0 8px 25px rgba(0,0,0,.08)",
                   maxWidth: 320,
                   border:
                     msg.role === "assistant"
@@ -327,7 +330,7 @@ else {
             >
               <CircularProgress size={18} />
 
-              <Typography variant="body2">
+              <Typography>
                 AI is analyzing your interaction...
               </Typography>
             </Box>

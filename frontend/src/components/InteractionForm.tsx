@@ -128,14 +128,16 @@ export default function InteractionForm({ aiData }: Props) {
       }}
     >
       <Paper
-        elevation={1}
-        sx={{
-          p: 4,
-          borderRadius: 3,
-          border: "1px solid #E5E7EB",
-          bgcolor: "#FFFFFF",
-        }}
-      >
+  elevation={0}
+  sx={{
+    borderRadius: 5,
+    p: 4,
+    background: "#fff",
+    border: "1px solid #E2E8F0",
+    boxShadow: "0 20px 40px rgba(15,23,42,.08)",
+  }}
+>
+    
         <Typography
           variant="h6"
           sx={{

@@ -1,5 +1,5 @@
 /* Google Font */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
 
 * {
   margin: 0;
@@ -16,9 +16,18 @@ body,
 
 body {
   font-family: "Inter", sans-serif;
-  background: #f5f7fb;
-  color: #1f2937;
+
+  background:
+    radial-gradient(circle at top right, #DBEAFE 0%, transparent 25%),
+    radial-gradient(circle at bottom left, #E0F2FE 0%, transparent 20%),
+    linear-gradient(180deg, #F8FAFC 0%, #EEF4FF 100%);
+
+  color: #0F172A;
+
   overflow-x: hidden;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
@@ -28,20 +37,20 @@ body {
 /* Scrollbar */
 
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #edf2f7;
+  background: #EDF2F7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
+  background: #CBD5E1;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #94A3B8;
 }
 
 /* Links */
@@ -59,15 +68,50 @@ button {
   font-family: inherit;
 }
 
-/* MUI helper */
+/* ---------- Material UI ---------- */
+
+/* DO NOT set background globally */
 
 .MuiPaper-root {
-  border-radius: 16px !important;
+  border-radius: 18px !important;
+
+  border: 1px solid #E2E8F0 !important;
+
+  box-shadow:
+    0 8px 30px rgba(15,23,42,.06) !important;
 }
 
 .MuiButton-contained {
   text-transform: none !important;
-  font-weight: 600 !important;
+
+  font-weight: 700 !important;
+
+  border-radius: 12px !important;
+
+  height: 48px !important;
+
+  box-shadow:
+    0 10px 20px rgba(37,99,235,.25) !important;
+
+  transition: .25s;
+}
+
+.MuiButton-contained:hover {
+  transform: translateY(-1px);
+}
+
+.MuiOutlinedInput-root {
+  border-radius: 12px !important;
+
+  background: #FAFBFC;
+}
+
+.MuiOutlinedInput-root:hover {
+  background: #FFFFFF;
+}
+
+.MuiOutlinedInput-root.Mui-focused {
+  background: #FFFFFF;
 }
 
 .MuiTextField-root {
@@ -75,9 +119,28 @@ button {
 }
 
 .MuiTypography-h4 {
-  color: #0f172a;
+  color: #0F172A;
+
+  font-weight: 800 !important;
+}
+
+.MuiChip-root {
+  border-radius: 999px !important;
+
+  font-weight: 600 !important;
 }
 
 .MuiDivider-root {
-  margin: 12px 0 !important;
+  margin: 18px 0 !important;
+}
+
+/* Preserve AppBar gradient */
+
+.MuiAppBar-root {
+  border-radius: 0 !important;
+
+  border: none !important;
+
+  box-shadow:
+    0 10px 35px rgba(37,99,235,.18) !important;
 }
