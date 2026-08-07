@@ -20,12 +20,10 @@ import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import PsychologyIcon from "@mui/icons-material/Psychology";
 import GroupsIcon from "@mui/icons-material/Groups";
 
-interface AiData {
-  [key: string]: string | undefined;
-}
+type LocalAiData = Record<string, any>;
 
 export default function LogInteraction() {
-  const [aiData, setAiData] = useState<AiData | null>(null);
+  const [aiData, setAiData] = useState<LocalAiData | null>(null);
 
   return (
     <>
@@ -34,17 +32,8 @@ export default function LogInteraction() {
       <Box
         sx={{
           minHeight: "100vh",
-          backgroundImage: `
-linear-gradient(
-rgba(7,25,52,.78),
-rgba(7,25,52,.78)
-),
-url("frontend/public/crm.jpeg")
-`,
-
-backgroundSize:"cover",
-
-backgroundPosition:"center",
+          background:
+            "linear-gradient(180deg,#F2F7FC 0%,#E8F0FF 100%)",
           py: 4,
           px: {
             xs: 2,
@@ -224,7 +213,7 @@ backgroundPosition:"center",
             <InteractionForm aiData={aiData} />
 
             <ChatPanel
-              setAiData={(data) => setAiData(data as AiData)}
+              setAiData={(data) => setAiData(data)}
             />
           </Box>
         </Box>

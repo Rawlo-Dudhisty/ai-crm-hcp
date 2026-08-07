@@ -265,19 +265,6 @@ The AI automatically extracts:
 - Follow-up
 - Summary
 
----
-
-## 📸 Screenshots
-
-Add screenshots here.
-
-- Dashboard
-- AI Assistant
-- Interaction Form
-- PostgreSQL Database
-- Swagger Documentation
-
----
 
 ## 🔮 Future Enhancements
 

@@ -14,20 +14,21 @@ body,
   min-height: 100vh;
 }
 
-body {
-  font-family: "Inter", sans-serif;
+body{
 
-  background:
-    radial-gradient(circle at top right, #DBEAFE 0%, transparent 25%),
-    radial-gradient(circle at bottom left, #E0F2FE 0%, transparent 20%),
-    linear-gradient(180deg, #F8FAFC 0%, #EEF4FF 100%);
+background:
+linear-gradient(
+rgba(8,25,48,.90),
+rgba(8,25,48,.92)
+),
+url("/frontend/public/crm.jpeg");
 
-  color: #0F172A;
+background-size:cover;
 
-  overflow-x: hidden;
+background-position:center;
 
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+background-attachment:fixed;
+
 }
 
 #root {
