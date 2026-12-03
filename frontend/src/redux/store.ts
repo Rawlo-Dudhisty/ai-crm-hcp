@@ -1,9 +1,16 @@
-import { configureStore } from "@reduxjs/toolkit";
-import chatReducer from "./chatSlice";
+import { configureStore, createSlice } from "@reduxjs/toolkit";
+
+const appSlice = createSlice({
+  name: "app",
+  initialState: {
+    initialized: true,
+  },
+  reducers: {},
+});
 
 export const store = configureStore({
   reducer: {
-    chat: chatReducer,
+    app: appSlice.reducer,
   },
 });
 

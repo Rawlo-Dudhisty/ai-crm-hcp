@@ -1,22 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-
-import {
-  Paper,
-  Typography,
-  Box,
-  Avatar,
-  TextField,
-  Button,
-  Stack,
-  CircularProgress,
-  Chip,
-} from "@mui/material";
-
-import SmartToyIcon from "@mui/icons-material/SmartToy";
-import PersonIcon from "@mui/icons-material/Person";
-import SendIcon from "@mui/icons-material/Send";
-
 import { sendMessage } from "../services/chatService";
+import { Typography, Box, InputBase, IconButton, Stack, Chip } from "@mui/material";
+
+import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+
 
 interface Message {
   role: "user" | "assistant";
@@ -48,18 +36,52 @@ interface Props {
   setAiData: (data: AiData) => void;
 }
 
+const quickPrompts = [
+  { label: "Log meeting", text: "I met Dr Sharma yesterday and discussed diabetes medicine." },
+  { label: "Search HCP", text: "Search Dr Sharma" },
+  { label: "Summarize", text: "Summarize interaction" },
+];
+
+function TypingIndicator() {
+  return (
+    <Box
+      sx={{
+        alignSelf: "flex-start",
+        display: "flex",
+        gap: 0.7,
+        px: 2,
+        py: 1.6,
+        borderRadius: "20px 20px 20px 6px",
+        backgroundColor: "#E9E9EB",
+        "& span": {
+          width: 8,
+          height: 8,
+          borderRadius: "50%",
+          backgroundColor: "#8E8E93",
+          animation: "typingBounce 1.3s infinite ease-in-out",
+        },
+        "& span:nth-of-type(2)": { animationDelay: ".18s" },
+        "& span:nth-of-type(3)": { animationDelay: ".36s" },
+        "@keyframes typingBounce": {
+          "0%, 60%, 100%": { transform: "translateY(0)", opacity: 0.5 },
+          "30%": { transform: "translateY(-5px)", opacity: 1 },
+        },
+      }}
+    >
+      <span />
+      <span />
+      <span />
+    </Box>
+  );
+}
+
 export default function ChatPanel({ setAiData }: Props) {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: `👋 Welcome to AI CRM Assistant
+      content: `Hi, I'm your AI CRM assistant.
 
-I can help you:
-
-• Log HCP interactions
-• Search Healthcare Professionals
-• Edit interaction details
-• Generate AI summaries
+I can log HCP interactions, search healthcare professionals, edit interaction details and generate summaries.
 
 Describe today's meeting to begin.`,
     },
@@ -74,7 +96,7 @@ Describe today's meeting to begin.`,
     bottomRef.current?.scrollIntoView({
       behavior: "smooth",
     });
-  }, [messages]);
+  }, [messages, loading]);
 
   const handleSend = async () => {
     if (!message.trim()) return;
@@ -105,8 +127,7 @@ Describe today's meeting to begin.`,
           {
             role: "assistant",
             content:
-              (response.form as AiFormData)?.summary ??
-              "Interaction extracted successfully.",
+              (response.form as AiFormData)?.summary ?? "Interaction extracted successfully.",
           },
         ]);
       } else if (response.action === "edit_field") {
@@ -124,72 +145,65 @@ Describe today's meeting to begin.`,
           },
         ]);
       } // Search HCP
-else if (response.action === "search_hcp") {
-  const result = response.result as HcpSearchResult | undefined;
+      else if (response.action === "search_hcp") {
+        const result = response.result as HcpSearchResult | undefined;
 
-  if (result?.success) {
-    setMessages((prev) => [
-      ...prev,
-      {
-        role: "assistant",
-        content: `✅ HCP Found
+        if (result?.success) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content: `HCP found
 
-👨‍⚕️ Name: ${result.hcp_name}
+Name: ${result.hcp_name}
+Hospital: ${result.hospital}
+Specialization: ${result.specialization}
+City: ${result.city}`,
+            },
+          ]);
+        } else {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content: "I couldn't find that HCP.",
+            },
+          ]);
+        }
+      }
 
-🏥 Hospital: ${result.hospital}
+      // Summary
+      else if (response.action === "generate_summary") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: `Summary\n\n${response.summary ?? "Summary generated successfully."}`,
+          },
+        ]);
+      }
 
-🩺 Specialization: ${result.specialization}
+      // Save Interaction
+      else if (response.action === "save_interaction") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: "Interaction saved successfully.",
+          },
+        ]);
+      }
 
-📍 City: ${result.city}`,
-      },
-    ]);
-  } else {
-    setMessages((prev) => [
-      ...prev,
-      {
-        role: "assistant",
-        content: "❌ HCP not found.",
-      },
-    ]);
-  }
-}
-
-// Summary
-else if (response.action === "generate_summary") {
-  setMessages((prev) => [
-    ...prev,
-    {
-      role: "assistant",
-      content:
-        `📝 Summary\n\n${response.summary ?? "Summary generated successfully."}`,
-    },
-  ]);
-}
-
-// Save Interaction
-else if (response.action === "save_interaction") {
-  setMessages((prev) => [
-    ...prev,
-    {
-      role: "assistant",
-      content:
-        "✅ Interaction saved successfully.",
-    },
-  ]);
-}
-
-// Default
-else {
-  setMessages((prev) => [
-    ...prev,
-    {
-      role: "assistant",
-      content:
-        response.message ??
-        "Request completed successfully.",
-    },
-  ]);
-}
+      // Default
+      else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: response.message ?? "Request completed successfully.",
+          },
+        ]);
+      }
     } catch (err) {
       console.error(err);
 
@@ -205,231 +219,196 @@ else {
     setLoading(false);
   };
 
-    return (
-    <Paper
-      elevation={1}
+  const canSend = message.trim().length > 0 && !loading;
+
+  return (
+    <Box
       sx={{
-        height: 760,
-        borderRadius: 3,
+        height: { xs: 640, lg: "calc(100vh - 116px)" },
+        minHeight: { lg: 560 },
+        maxHeight: { lg: 820 },
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
-        border: "1px solid #E5E7EB",
-        bgcolor: "#FFFFFF",
+        borderRadius: "28px",
+        backgroundColor: "rgba(255,255,255,0.78)",
+        backdropFilter: "saturate(180%) blur(30px)",
+        WebkitBackdropFilter: "saturate(180%) blur(30px)",
+        border: "1px solid rgba(255,255,255,0.9)",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.03), 0 24px 60px rgba(0,0,0,0.10)",
       }}
     >
       {/* Header */}
       <Box
-  sx={{
-    p: 2.5,
-    background: "linear-gradient(135deg,#2563EB,#1E40AF)",
-    color: "#fff",
-    display: "flex",
-    alignItems: "center",
-    gap: 2,
-  }}
->
-  <Avatar
-    sx={{
-      bgcolor: "rgba(255,255,255,.2)",
-      backdropFilter: "blur(10px)",
-    }}
-  >
-    <SmartToyIcon />
-  </Avatar>
-
-  <Box sx={{ flex: 1 }}>
-    <Typography variant="h6" sx={{ fontWeight: 700 }}>
-      AI Healthcare Assistant
-    </Typography>
-
-    <Typography sx={{ fontSize: 13, opacity: 0.8 }}>
-      LangGraph • Groq AI • FastAPI
-    </Typography>
-  </Box>
-
-  <Chip
-    label="Online"
-    sx={{
-      bgcolor: "#22C55E",
-      color: "#fff",
-      fontWeight: 600,
-    }}
-  />
-</Box>
-
-      {/* Chat */}
-      <Box
         sx={{
-          flex: 1,
-          overflowY: "auto",
-          p: 2,
-          background:"linear-gradient(180deg,#F8FAFC,#EEF5FF)",
+          px: 3,
+          py: 2,
+          display: "flex",
+          alignItems: "center",
+          gap: 1.75,
+          borderBottom: "1px solid rgba(0,0,0,0.06)",
+          backgroundColor: "rgba(255,255,255,0.6)",
         }}
       >
-        <Stack spacing={2}>
-          {messages.map((msg, index) => (
-            <Box
-              key={index}
-              sx={{
-                display: "flex",
-                justifyContent:
-                  msg.role === "user"
-                    ? "flex-end"
-                    : "flex-start",
-                gap: 2,
-              }}
-            >
-              {msg.role === "assistant" && (
-                <Avatar sx={{ bgcolor: "#2563EB" }}>
-                  <SmartToyIcon />
-                </Avatar>
-              )}
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: "13px",
+            display: "grid",
+            placeItems: "center",
+            color: "#fff",
+            background: "linear-gradient(145deg,#BF5AF2 0%,#5E5CE6 50%,#0071E3 100%)",
+            boxShadow: "0 6px 16px rgba(94,92,230,.35)",
+          }}
+        >
+          <AutoAwesomeRoundedIcon sx={{ fontSize: 22 }} />
+        </Box>
 
-              <Paper
-                elevation={0}
+        <Box sx={{ flex: 1 }}>
+          <Typography sx={{ fontWeight: 600, fontSize: 17, letterSpacing: "-0.02em" }}>
+            AI Assistant
+          </Typography>
+          <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            LangGraph · Groq · FastAPI
+          </Typography>
+        </Box>
+
+        <Box
+          sx={{
+            width: 9,
+            height: 9,
+            borderRadius: "50%",
+            bgcolor: "#30D158",
+            animation: "pulseDot 2s infinite",
+          }}
+        />
+      </Box>
+
+      {/* Messages */}
+      <Box sx={{ flex: 1, overflowY: "auto", px: 2.5, py: 2.5 }}>
+        <Stack spacing={1.25}>
+          {messages.map((msg, index) => {
+            const isUser = msg.role === "user";
+
+            return (
+              <Box
+                key={index}
                 sx={{
-                  p: 2,
-                  borderRadius:4,
-                  boxShadow:"0 8px 25px rgba(0,0,0,.08)",
-                  maxWidth: 320,
-                  border:
-                    msg.role === "assistant"
-                      ? "1px solid #E5E7EB"
-                      : "none",
-                  bgcolor:
-                    msg.role === "assistant"
-                      ? "#FFFFFF"
-                      : "#2563EB",
-                  color:
-                    msg.role === "assistant"
-                      ? "#111827"
-                      : "#FFFFFF",
+                  alignSelf: isUser ? "flex-end" : "flex-start",
+                  maxWidth: "86%",
+                  px: 2,
+                  py: 1.25,
+                  borderRadius: isUser ? "20px 20px 6px 20px" : "20px 20px 20px 6px",
+                  backgroundColor: isUser ? "#0A84FF" : "#E9E9EB",
+                  color: isUser ? "#fff" : "#1D1D1F",
+                  background: isUser
+                    ? "linear-gradient(180deg,#2B96FF 0%,#0A7BF5 100%)"
+                    : undefined,
+                  boxShadow: isUser ? "0 4px 14px rgba(10,132,255,0.28)" : "none",
+                  animation: "fadeUp .4s cubic-bezier(.4,0,.2,1)",
                 }}
               >
-                <Typography variant="body2">
+                <Typography
+                  sx={{
+                    fontSize: 15,
+                    lineHeight: 1.45,
+                    whiteSpace: "pre-line",
+                    wordBreak: "break-word",
+                  }}
+                >
                   {msg.content}
                 </Typography>
-              </Paper>
+              </Box>
+            );
+          })}
 
-              {msg.role === "user" && (
-                <Avatar>
-                  <PersonIcon />
-                </Avatar>
-              )}
-            </Box>
-          ))}
-
-          {loading && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 2,
-              }}
-            >
-              <CircularProgress size={18} />
-
-              <Typography>
-                AI is analyzing your interaction...
-              </Typography>
-            </Box>
-          )}
+          {loading && <TypingIndicator />}
 
           <div ref={bottomRef}></div>
         </Stack>
       </Box>
 
-      {/* Footer */}
+      {/* Composer */}
       <Box
         sx={{
-          borderTop: "1px solid #E5E7EB",
-          bgcolor: "#FFFFFF",
-          p: 2,
+          px: 2.5,
+          pt: 1.75,
+          pb: 2.5,
+          borderTop: "1px solid rgba(0,0,0,0.06)",
+          backgroundColor: "rgba(255,255,255,0.6)",
         }}
       >
-        <Typography
-          variant="caption"
-          color="text.secondary"
-        >
-          Quick Prompts
-        </Typography>
-
         <Stack
           direction="row"
-          spacing={1}
           useFlexGap
-          sx={{
-            flexWrap: "wrap",
-            gap: 1,
-            my: 1,
-  }}
+          sx={{ flexWrap: "wrap", gap: 1, mb: 1.75 }}
         >
-          <Chip
-            label="Log Meeting"
-            clickable
-            onClick={() =>
-              setMessage(
-                "I met Dr Sharma yesterday and discussed diabetes medicine."
-              )
-            }
-          />
-
-          <Chip
-            label="Search HCP"
-            clickable
-            onClick={() =>
-              setMessage("Search Dr Sharma")
-            }
-          />
-
-          <Chip
-            label="Summarize"
-            clickable
-            onClick={() =>
-              setMessage("Summarize interaction")
-            }
-          />
+          {quickPrompts.map((p) => (
+            <Chip
+              key={p.label}
+              label={p.label}
+              clickable
+              onClick={() => setMessage(p.text)}
+              sx={{
+                backgroundColor: "rgba(0,113,227,0.08)",
+                color: "primary.main",
+                fontSize: 13.5,
+                transition: "all .2s ease",
+                "&:hover": { backgroundColor: "rgba(0,113,227,0.16)" },
+              }}
+            />
+          ))}
         </Stack>
 
-        <Stack
-          direction="row"
-          spacing={2}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            pl: 2.25,
+            pr: 0.75,
+            py: 0.75,
+            borderRadius: 980,
+            backgroundColor: "rgba(120,120,128,0.10)",
+            transition: "all .2s ease",
+            "&:focus-within": {
+              backgroundColor: "#fff",
+              boxShadow: "0 0 0 4px rgba(0,113,227,0.2), inset 0 0 0 1px #0071E3",
+            },
+          }}
         >
-          <TextField
+          <InputBase
             fullWidth
-            size="small"
             value={message}
-            placeholder="Describe today's interaction..."
-            onChange={(e) =>
-              setMessage(e.target.value)
-            }
+            placeholder="Describe today's interaction…"
+            onChange={(e) => setMessage(e.target.value)}
             onKeyDown={(e) => {
-              if (
-                e.key === "Enter" &&
-                !loading
-              ) {
+              if (e.key === "Enter" && !loading) {
                 handleSend();
               }
             }}
+            sx={{ fontSize: 15.5 }}
           />
 
-          <Button
-            variant="contained"
-            disabled={loading}
+          <IconButton
             onClick={handleSend}
+            disabled={!canSend}
+            aria-label="Send message"
             sx={{
-              minWidth: 120,
-              borderRadius: 2,
-              textTransform: "none",
-              fontWeight: 600,
+              width: 36,
+              height: 36,
+              color: "#fff",
+              backgroundColor: "#0071E3",
+              transition: "all .25s cubic-bezier(.34,1.56,.64,1)",
+              "&:hover": { backgroundColor: "#0077ED", transform: "scale(1.08)" },
+              "&.Mui-disabled": { backgroundColor: "rgba(120,120,128,0.25)", color: "#fff" },
             }}
-            startIcon={<SendIcon />}
           >
-            Send
-          </Button>
-        </Stack>
+            <ArrowUpwardRoundedIcon sx={{ fontSize: 20 }} />
+          </IconButton>
+        </Box>
       </Box>
-    </Paper>
+    </Box>
   );
 }

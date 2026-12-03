@@ -2,24 +2,29 @@ import { useEffect, useState } from "react";
 import { saveInteraction } from "../services/interactionService";
 
 import {
-  Paper,
   Typography,
   TextField,
   MenuItem,
   Button,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  FormLabel,
-  Divider,
+  ToggleButtonGroup,
+  ToggleButton,
   Box,
+  Snackbar,
+  Alert,
+  CircularProgress,
 } from "@mui/material";
 
-const interactionTypes = [
-  "Meeting",
-  "Phone Call",
-  "Video Call",
-  "Conference",
+import MicRoundedIcon from "@mui/icons-material/MicRounded";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import AttachFileIcon from "@mui/icons-material/AttachFile";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+
+const interactionTypes = ["Meeting", "Phone Call", "Video Call", "Conference"];
+
+const sentiments = [
+  { value: "Positive", color: "#248A3D" },
+  { value: "Neutral", color: "#6E6E73" },
+  { value: "Negative", color: "#D70015" },
 ];
 
 interface InteractionData {
@@ -47,6 +52,54 @@ interface Props {
   aiData?: AiData | null;
 }
 
+/** An iOS "inset grouped" card with a small title above it. */
+function Section({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Box sx={{ mb: 3.5 }}>
+      <Box sx={{ px: 1, mb: 1.25 }}>
+        <Typography sx={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.025em" }}>
+          {title}
+        </Typography>
+        {subtitle && (
+          <Typography sx={{ fontSize: 14, color: "text.secondary", mt: 0.25 }}>
+            {subtitle}
+          </Typography>
+        )}
+      </Box>
+
+      <Box
+        sx={{
+          p: { xs: 2.5, md: 3.5 },
+          borderRadius: "24px",
+          backgroundColor: "#fff",
+          border: "1px solid rgba(0,0,0,0.05)",
+          boxShadow: "0 1px 2px rgba(0,0,0,0.03), 0 12px 36px rgba(0,0,0,0.05)",
+        }}
+      >
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+            gap: 2.25,
+          }}
+        >
+          {children}
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+const full = { gridColumn: "1 / -1" } as const;
+
 export default function InteractionForm({ aiData }: Props) {
   const [formData, setFormData] = useState<InteractionData>({
     hcp_name: "",
@@ -61,6 +114,14 @@ export default function InteractionForm({ aiData }: Props) {
     outcome: "",
     follow_up: "",
   });
+
+  const [saving, setSaving] = useState(false);
+  const [audioName, setAudioName] = useState("");
+  const [toast, setToast] = useState<{
+    open: boolean;
+    severity: "success" | "error";
+    message: string;
+  }>({ open: false, severity: "success", message: "" });
 
   useEffect(() => {
     if (!aiData) return;
@@ -99,9 +160,7 @@ export default function InteractionForm({ aiData }: Props) {
     }, 0);
   }, [aiData]);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
     setFormData((prev) => ({
@@ -111,12 +170,15 @@ export default function InteractionForm({ aiData }: Props) {
   };
 
   const onSubmit = async () => {
+    setSaving(true);
     try {
       await saveInteraction(formData);
-      alert("Interaction Saved Successfully");
+      setToast({ open: true, severity: "success", message: "Interaction saved successfully" });
     } catch (err) {
       console.error(err);
-      alert("Failed to save interaction");
+      setToast({ open: true, severity: "error", message: "Failed to save interaction" });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -127,311 +189,272 @@ export default function InteractionForm({ aiData }: Props) {
         onSubmit();
       }}
     >
-      <Paper
-  elevation={0}
-  sx={{
-    borderRadius: 5,
-    p: 4,
-    background: "#fff",
-    border: "1px solid #E2E8F0",
-    boxShadow: "0 20px 40px rgba(15,23,42,.08)",
-  }}
->
-    
-        <Typography
-          variant="h6"
-          sx={{
-            fontWeight: 700,
-            mb: 3,
-          }}
-        >
-          Interaction Details
-        </Typography>
+      <Section title="Who & when" subtitle="The basics of this interaction.">
+        <TextField
+          fullWidth
+          label="HCP name"
+          name="hcp_name"
+          value={formData.hcp_name}
+          onChange={handleChange}
+        />
 
+        <TextField
+          select
+          fullWidth
+          label="Interaction type"
+          name="interaction_type"
+          value={formData.interaction_type}
+          onChange={handleChange}
+        >
+          {interactionTypes.map((item) => (
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
+          ))}
+        </TextField>
+
+        <TextField
+          fullWidth
+          type="date"
+          label="Date"
+          name="interaction_date"
+          value={formData.interaction_date}
+          onChange={handleChange}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+
+        <TextField
+          fullWidth
+          type="time"
+          label="Time"
+          name="interaction_time"
+          value={formData.interaction_time}
+          onChange={handleChange}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+
+        <Box sx={full}>
+          <TextField
+            fullWidth
+            label="Attendees"
+            name="attendees"
+            value={formData.attendees}
+            onChange={handleChange}
+          />
+        </Box>
+      </Section>
+
+      <Section title="The conversation" subtitle="What was discussed, in your own words.">
+        <Box sx={full}>
+          <TextField
+            fullWidth
+            multiline
+            rows={4}
+            label="Discussion"
+            name="discussion"
+            value={formData.discussion}
+            onChange={handleChange}
+          />
+        </Box>
+
+        {/* Voice note */}
         <Box
           sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              md: "1fr 1fr",
-            },
+            ...full,
+            display: "flex",
+            alignItems: "center",
             gap: 2,
+            flexWrap: "wrap",
+            p: 2.25,
+            borderRadius: "18px",
+            border: "1.5px dashed rgba(0,113,227,0.35)",
+            backgroundColor: "rgba(0,113,227,0.04)",
+            transition: "all .25s ease",
+            "&:hover": {
+              backgroundColor: "rgba(0,113,227,0.07)",
+              borderColor: "rgba(0,113,227,0.6)",
+            },
           }}
         >
-          <TextField
-            fullWidth
-            label="HCP Name"
-            name="hcp_name"
-            value={formData.hcp_name}
-            onChange={handleChange}
-          />
-
-          <TextField
-            select
-            fullWidth
-            label="Interaction Type"
-            name="interaction_type"
-            value={formData.interaction_type}
-            onChange={handleChange}
-          >
-            {interactionTypes.map((item) => (
-              <MenuItem key={item} value={item}>
-                {item}
-              </MenuItem>
-            ))}
-          </TextField>
-
-          <TextField
-            fullWidth
-            type="date"
-            label="Date"
-            name="interaction_date"
-            value={formData.interaction_date}
-            onChange={handleChange}
-            slotProps={{
-              inputLabel: {
-                shrink: true,
-              },
-            }}
-          />
-
-          <TextField
-            fullWidth
-            type="time"
-            label="Time"
-            name="interaction_time"
-            value={formData.interaction_time}
-            onChange={handleChange}
-            slotProps={{
-              inputLabel: {
-                shrink: true,
-              },
-            }}
-          />
-
-          <Box sx={{ gridColumn: "1 / -1" }}>
-            <TextField
-              fullWidth
-              label="Attendees"
-              name="attendees"
-              value={formData.attendees}
-              onChange={handleChange}
-            />
-          </Box>
-
-          <Box sx={{ gridColumn: "1 / -1" }}>
-            <TextField
-              fullWidth
-              multiline
-              rows={4}
-              label="Discussion"
-              name="discussion"
-              value={formData.discussion}
-              onChange={handleChange}
-            />
-          </Box>
-
-          <Divider sx={{ gridColumn: "1 / -1" }} />
-
           <Box
             sx={{
-              gridColumn: "1 / -1",
-              p: 2,
-              border: "1px dashed #CBD5E1",
-              borderRadius: 2,
-              bgcolor: "#F8FAFC",
+              width: 46,
+              height: 46,
+              borderRadius: "14px",
+              display: "grid",
+              placeItems: "center",
+              color: "#fff",
+              background: "linear-gradient(145deg,#4DA3FF,#0071E3)",
+              boxShadow: "0 6px 16px rgba(0,113,227,.3)",
             }}
           >
-            <Typography
-              variant="subtitle1"
-              sx={{ fontWeight: 700 }}
-            >
-              🎤 Summarize from Voice Note
+            <MicRoundedIcon />
+          </Box>
+
+          <Box sx={{ flex: 1, minWidth: 200 }}>
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>
+              Summarize from a voice note
             </Typography>
-
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ mb: 2 }}
-            >
-              Upload an audio recording to generate an AI summary.
-            </Typography>
-
-            <Button
-              variant="outlined"
-              component="label"
-            >
-              Upload Audio
-
-              <input
-                hidden
-                type="file"
-                accept="audio/*"
-              />
-            </Button>
-          </Box>
-                    {/* Materials Shared */}
-          <Box
-            sx={{
-              gridColumn: "1 / -1",
-              display: "flex",
-              gap: 2,
-            }}
-          >
-            <TextField
-              fullWidth
-              label="Materials Shared"
-              name="materials_shared"
-              value={formData.materials_shared}
-              onChange={handleChange}
-            />
-
-            <Button
-              variant="outlined"
-              sx={{
-                minWidth: 130,
-                textTransform: "none",
-              }}
-            >
-              Search/Add
-            </Button>
-          </Box>
-
-          {/* Samples Distributed */}
-          <Box
-            sx={{
-              gridColumn: "1 / -1",
-              display: "flex",
-              gap: 2,
-            }}
-          >
-            <TextField
-              fullWidth
-              label="Samples Distributed"
-              name="samples_distributed"
-              value={formData.samples_distributed}
-              onChange={handleChange}
-            />
-
-            <Button
-              variant="outlined"
-              sx={{
-                minWidth: 130,
-                textTransform: "none",
-              }}
-            >
-              Add Sample
-            </Button>
-          </Box>
-
-          {/* HCP Sentiment */}
-          <Box sx={{ gridColumn: "1 / -1" }}>
-            <FormLabel sx={{ mb: 1 }}>
-              HCP Sentiment
-            </FormLabel>
-
-            <RadioGroup
-              row
-              name="sentiment"
-              value={formData.sentiment}
-              onChange={handleChange}
-            >
-              <FormControlLabel
-                value="Positive"
-                control={<Radio />}
-                label="Positive"
-              />
-
-              <FormControlLabel
-                value="Neutral"
-                control={<Radio />}
-                label="Neutral"
-              />
-
-              <FormControlLabel
-                value="Negative"
-                control={<Radio />}
-                label="Negative"
-              />
-            </RadioGroup>
-          </Box>
-
-          {/* Outcome */}
-          <Box sx={{ gridColumn: "1 / -1" }}>
-            <TextField
-              fullWidth
-              multiline
-              rows={3}
-              label="Outcome"
-              name="outcome"
-              value={formData.outcome}
-              onChange={handleChange}
-            />
-          </Box>
-
-          {/* Follow-up */}
-          <Box sx={{ gridColumn: "1 / -1" }}>
-            <TextField
-              fullWidth
-              multiline
-              rows={3}
-              label="Follow-up"
-              name="follow_up"
-              value={formData.follow_up}
-              onChange={handleChange}
-            />
-          </Box>
-
-          {/* AI Suggested Follow-up */}
-          <Box
-            sx={{
-              gridColumn: "1 / -1",
-              bgcolor: "#EEF6FF",
-              border: "1px solid #BFDBFE",
-              borderRadius: 2,
-              p: 2.5,
-            }}
-          >
-            <Typography
-              variant="subtitle1"
-              sx={{
-                fontWeight: 700,
-                color: "#2563EB",
-                mb: 1,
-              }}
-            >
-              🤖 AI Suggested Follow-up
-            </Typography>
-
-            <Typography
-              variant="body2"
-              color="text.secondary"
-            >
-              {formData.follow_up ||
-                "AI recommendation will appear here after analysis."}
+            <Typography sx={{ fontSize: 14, color: "text.secondary" }}>
+              {audioName || "Upload an audio recording to generate an AI summary."}
             </Typography>
           </Box>
 
-          {/* Save Button */}
-          <Box sx={{ gridColumn: "1 / -1" }}>
-            <Button
-              fullWidth
-              variant="contained"
-              size="large"
-              type="submit"
-              sx={{
-                py: 1.6,
-                borderRadius: 2,
-                fontWeight: 700,
-                fontSize: 16,
-                textTransform: "none",
-              }}
-            >
-              Save Interaction
-            </Button>
-          </Box>
+          <Button variant="outlined" component="label" startIcon={<AttachFileIcon />}>
+            Upload audio
+            <input
+              hidden
+              type="file"
+              accept="audio/*"
+              onChange={(e) => setAudioName(e.target.files?.[0]?.name ?? "")}
+            />
+          </Button>
         </Box>
-      </Paper>
+      </Section>
+
+      <Section title="Materials & samples" subtitle="Anything you shared or handed over.">
+        <Box sx={{ ...full, display: "flex", gap: 1.5 }}>
+          <TextField
+            fullWidth
+            label="Materials shared"
+            name="materials_shared"
+            value={formData.materials_shared}
+            onChange={handleChange}
+          />
+          <Button variant="outlined" sx={{ minWidth: 130, whiteSpace: "nowrap" }}>
+            Search / Add
+          </Button>
+        </Box>
+
+        <Box sx={{ ...full, display: "flex", gap: 1.5 }}>
+          <TextField
+            fullWidth
+            label="Samples distributed"
+            name="samples_distributed"
+            value={formData.samples_distributed}
+            onChange={handleChange}
+          />
+          <Button variant="outlined" sx={{ minWidth: 130, whiteSpace: "nowrap" }}>
+            Add sample
+          </Button>
+        </Box>
+      </Section>
+
+      <Section title="Outcome" subtitle="How it went and what happens next.">
+        <Box sx={full}>
+          <Typography sx={{ fontSize: 14, fontWeight: 500, color: "text.secondary", mb: 1 }}>
+            HCP sentiment
+          </Typography>
+
+          <ToggleButtonGroup
+            exclusive
+            fullWidth
+            value={formData.sentiment || null}
+            onChange={(_, value: string | null) => {
+              if (value !== null) setFormData((prev) => ({ ...prev, sentiment: value }));
+            }}
+          >
+            {sentiments.map((s) => (
+              <ToggleButton
+                key={s.value}
+                value={s.value}
+                sx={{ "&.Mui-selected": { color: s.color, fontWeight: 600 } }}
+              >
+                {s.value}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </Box>
+
+        <Box sx={full}>
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            label="Outcome"
+            name="outcome"
+            value={formData.outcome}
+            onChange={handleChange}
+          />
+        </Box>
+
+        <Box sx={full}>
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            label="Follow-up"
+            name="follow_up"
+            value={formData.follow_up}
+            onChange={handleChange}
+          />
+        </Box>
+
+        {/* AI suggestion */}
+        <Box
+          sx={{
+            ...full,
+            position: "relative",
+            overflow: "hidden",
+            p: 2.5,
+            borderRadius: "18px",
+            background:
+              "linear-gradient(135deg,rgba(0,113,227,0.08) 0%,rgba(94,92,230,0.10) 55%,rgba(191,90,242,0.10) 100%)",
+            border: "1px solid rgba(94,92,230,0.16)",
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.75 }}>
+            <AutoAwesomeRoundedIcon sx={{ fontSize: 18, color: "#5E5CE6" }} />
+            <Typography sx={{ fontWeight: 600, fontSize: 15, color: "#5E5CE6" }}>
+              AI suggested follow-up
+            </Typography>
+          </Box>
+
+          <Typography sx={{ fontSize: 15, color: "text.secondary", lineHeight: 1.5 }}>
+            {formData.follow_up || "AI recommendation will appear here after analysis."}
+          </Typography>
+        </Box>
+      </Section>
+
+      <Button
+        fullWidth
+        type="submit"
+        variant="contained"
+        size="large"
+        disabled={saving}
+        startIcon={
+          saving ? (
+            <CircularProgress size={18} color="inherit" />
+          ) : (
+            <CheckCircleRoundedIcon />
+          )
+        }
+        sx={{
+          py: 1.75,
+          fontSize: 17,
+          fontWeight: 600,
+          boxShadow: "0 10px 28px rgba(0,113,227,0.32)",
+          "&:hover": { boxShadow: "0 14px 34px rgba(0,113,227,0.42)" },
+        }}
+      >
+        {saving ? "Saving…" : "Save interaction"}
+      </Button>
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={3500}
+        onClose={() => setToast((t) => ({ ...t, open: false }))}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity={toast.severity}
+          variant="filled"
+          onClose={() => setToast((t) => ({ ...t, open: false }))}
+          sx={{ borderRadius: "14px", fontWeight: 500, boxShadow: "0 12px 40px rgba(0,0,0,0.2)" }}
+        >
+          {toast.message}
+        </Alert>
+      </Snackbar>
     </form>
   );
 }

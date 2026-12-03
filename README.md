@@ -265,7 +265,6 @@ The AI automatically extracts:
 - Follow-up
 - Summary
 
-
 ## 🔮 Future Enhancements
 
 - Voice-to-Text Interaction Logging

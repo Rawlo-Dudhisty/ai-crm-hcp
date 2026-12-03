@@ -1,147 +1,99 @@
-import {
-  AppBar,
-  Toolbar,
-  Typography,
-  Box,
-  Avatar,
-  Chip,
-} from "@mui/material";
-
-import SmartToyIcon from "@mui/icons-material/SmartToy";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import { AppBar, Toolbar, Typography, Box, Avatar } from "@mui/material";
+import MonitorHeartRoundedIcon from "@mui/icons-material/MonitorHeartRounded";
 
 export default function Header() {
   const today = new Date().toLocaleDateString("en-IN", {
+    weekday: "short",
     day: "numeric",
-    month: "long",
-    year: "numeric",
+    month: "short",
   });
 
   return (
     <AppBar
-      position="fixed" // Changed from sticky to fixed for perfect dashboard docking
+      position="sticky"
       elevation={0}
       sx={{
-        zIndex: (theme) => theme.zIndex.drawer + 1, // Ensures header stays above the sidebar
-        background:
-          "linear-gradient(135deg,#2563EB 0%,#1D4ED8 50%,#1E3A8A 100%)",
-        color: "#FFFFFF",
-        backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(255,255,255,.12)",
-        boxShadow: "0 15px 40px rgba(37,99,235,.22)",
+        backgroundColor: "rgba(245,245,247,0.72)",
+        backdropFilter: "saturate(180%) blur(24px)",
+        WebkitBackdropFilter: "saturate(180%) blur(24px)",
+        borderBottom: "1px solid rgba(0,0,0,0.08)",
+        color: "text.primary",
       }}
     >
       <Toolbar
         sx={{
-          minHeight: 82,
-          px: {
-            xs: 2,
-            md: 4,
-          },
-          display: "flex",
+          minHeight: { xs: 56, md: 60 },
+          px: { xs: 2, md: 4 },
+          maxWidth: 1480,
+          width: "100%",
+          mx: "auto",
           justifyContent: "space-between",
         }}
       >
-        {/* Left */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-          }}
-        >
-          <Avatar
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box
             sx={{
-              width: 54,
-              height: 54,
-              bgcolor: "rgba(255,255,255,.15)",
-              border: "1px solid rgba(255,255,255,.25)",
-              boxShadow:
-                "0 0 20px rgba(255,255,255,.12)",
+              width: 34,
+              height: 34,
+              borderRadius: "10px",
+              display: "grid",
+              placeItems: "center",
+              color: "#fff",
+              background: "linear-gradient(145deg,#4DA3FF 0%,#0071E3 55%,#5E5CE6 100%)",
+              boxShadow: "0 4px 12px rgba(0,113,227,.35), inset 0 1px 0 rgba(255,255,255,.35)",
             }}
           >
-            <SmartToyIcon
-              sx={{
-                fontSize: 30,
-              }}
-            />
-          </Avatar>
-
-          <Box>
-            <Typography
-              sx={{
-                fontSize: 26,
-                fontWeight: 800,
-                letterSpacing: 1,
-                lineHeight: 1.1,
-              }}
-            >
-              AI CRM
-            </Typography>
-
-            <Typography
-              sx={{
-                fontSize: 13,
-                opacity: .9,
-              }}
-            >
-              Healthcare Professional Interaction Management
-            </Typography>
-
-            <Typography
-              sx={{
-                fontSize: 11,
-                opacity: .75,
-              }}
-            >
-              AI Powered CRM • Version 1.0
-            </Typography>
+            <MonitorHeartRoundedIcon sx={{ fontSize: 20 }} />
           </Box>
+          <Typography sx={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em" }}>
+            AI CRM
+          </Typography>
         </Box>
 
-        {/* Right */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-          }}
-        >
+        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, md: 2.5 } }}>
           <Typography
             sx={{
               fontSize: 13,
-              opacity: .85,
-              display: {
-                xs: "none",
-                lg: "block",
-              },
+              color: "text.secondary",
+              display: { xs: "none", sm: "block" },
             }}
           >
             {today}
           </Typography>
 
-          <Chip
-            icon={<AutoAwesomeIcon />}
-            label="AI Online"
+          <Box
             sx={{
-              bgcolor: "rgba(255,255,255,.15)",
-              color: "#FFFFFF",
-              border: "1px solid rgba(255,255,255,.2)",
-              fontWeight: 700,
-
-              "& .MuiChip-icon": {
-                color: "#4ADE80",
-              },
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              px: 1.5,
+              py: 0.6,
+              borderRadius: 980,
+              backgroundColor: "rgba(255,255,255,0.8)",
+              border: "1px solid rgba(0,0,0,0.06)",
+              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
             }}
-          />
+          >
+            <Box
+              sx={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                bgcolor: "#30D158",
+                animation: "pulseDot 2s infinite",
+              }}
+            />
+            <Typography sx={{ fontSize: 12.5, fontWeight: 500 }}>AI Online</Typography>
+          </Box>
 
           <Avatar
             sx={{
-              width: 46,
-              height: 46,
-              bgcolor: "#FFFFFF",
-              color: "#2563EB",
-              fontWeight: 800,
+              width: 34,
+              height: 34,
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#fff",
+              background: "linear-gradient(145deg,#8E8E93,#636366)",
             }}
           >
             RD

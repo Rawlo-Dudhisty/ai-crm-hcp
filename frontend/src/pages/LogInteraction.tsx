@@ -1,26 +1,92 @@
-import { useState } from "react";
-import {
-  Box,
-  Typography,
-  Breadcrumbs,
-  Link,
-  Chip,
-  Stack,
-  Paper,
-} from "@mui/material";
+import { useEffect, useState } from "react";
+import { Box, Typography, Stack } from "@mui/material";
 
 import Header from "../components/Header";
 import InteractionForm from "../components/InteractionForm";
 import ChatPanel from "../components/ChatPanel";
 
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-import DashboardIcon from "@mui/icons-material/Dashboard";
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
-import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
-import PsychologyIcon from "@mui/icons-material/Psychology";
-import GroupsIcon from "@mui/icons-material/Groups";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import ForumRoundedIcon from "@mui/icons-material/ForumRounded";
+import LocalHospitalRoundedIcon from "@mui/icons-material/LocalHospitalRounded";
+import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 
 type LocalAiData = Record<string, any>;
+
+/** Smoothly counts a number up once on mount. */
+function useCountUp(target: number, duration = 1400) {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    let frame = 0;
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 4);
+      setValue(Math.round(target * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
+
+  return value;
+}
+
+function StatTile({
+  icon,
+  target,
+  suffix = "",
+  label,
+  delay,
+}: {
+  icon: React.ReactNode;
+  target: number;
+  suffix?: string;
+  label: string;
+  delay: number;
+}) {
+  const value = useCountUp(target);
+
+  return (
+    <Box
+      className="reveal"
+      sx={{
+        animationDelay: `${delay}ms`,
+        flex: 1,
+        minWidth: 150,
+        p: 2.5,
+        borderRadius: "22px",
+        backgroundColor: "rgba(255,255,255,0.72)",
+        backdropFilter: "saturate(180%) blur(20px)",
+        WebkitBackdropFilter: "saturate(180%) blur(20px)",
+        border: "1px solid rgba(255,255,255,0.9)",
+        boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 12px 32px rgba(0,0,0,0.06)",
+        transition: "transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease",
+        "&:hover": {
+          transform: "translateY(-4px)",
+          boxShadow: "0 2px 4px rgba(0,0,0,0.04), 0 20px 44px rgba(0,0,0,0.10)",
+        },
+      }}
+    >
+      <Box sx={{ color: "primary.main", mb: 1.5, display: "flex" }}>{icon}</Box>
+      <Typography
+        sx={{
+          fontSize: 38,
+          fontWeight: 700,
+          letterSpacing: "-0.04em",
+          lineHeight: 1,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {value.toLocaleString("en-IN")}
+        {suffix}
+      </Typography>
+      <Typography sx={{ mt: 0.75, fontSize: 14, color: "text.secondary" }}>{label}</Typography>
+    </Box>
+  );
+}
 
 export default function LogInteraction() {
   const [aiData, setAiData] = useState<LocalAiData | null>(null);
@@ -29,192 +95,134 @@ export default function LogInteraction() {
     <>
       <Header />
 
-      <Box
-        sx={{
-          minHeight: "100vh",
-          background:
-            "linear-gradient(180deg,#F2F7FC 0%,#E8F0FF 100%)",
-          py: 4,
-          px: {
-            xs: 2,
-            md: 4,
-          },
-        }}
-      >
-        <Box
-          sx={{
-            maxWidth: 1600,
-            mx: "auto",
-          }}
-        >
-          <Breadcrumbs
-            separator={<NavigateNextIcon fontSize="small" />}
-            sx={{ mb: 3 }}
-          >
-            <Link
-              underline="hover"
-              color="inherit"
-              href="#"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-              }}
-            >
-              <DashboardIcon fontSize="small" />
-              Dashboard
-            </Link>
-
-            <Typography color="text.primary">
-              AI Healthcare CRM
-            </Typography>
-          </Breadcrumbs>
-
+      <Box sx={{ px: { xs: 2, md: 4 }, pb: 8 }}>
+        <Box sx={{ maxWidth: 1480, mx: "auto" }}>
           {/* HERO */}
-          <Paper
-            elevation={0}
+          <Box
             sx={{
-              overflow: "hidden",
-              position: "relative",
-              borderRadius: 5,
-              mb: 4,
-              minHeight: 290,
-
-              backgroundImage: `
-              linear-gradient(
-              rgba(9,30,66,.82),
-              rgba(9,30,66,.82)
-              ),
-              url("/images/ai-bg.jpg")
-            `,
-
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              boxShadow: "0 20px 50px rgba(0,0,0,.18)",
+              textAlign: "center",
+              pt: { xs: 7, md: 11 },
+              pb: { xs: 5, md: 8 },
+              maxWidth: 900,
+              mx: "auto",
             }}
           >
             <Box
+              className="reveal"
               sx={{
-                position: "absolute",
-                inset: 0,
-                background:
-                  "radial-gradient(circle at right,rgba(37,99,235,.25),transparent 60%)",
-              }}
-            />
-
-            <Stack
-              spacing={3}
-              sx={{
-                position: "relative",
-                zIndex: 1,
-                color: "#fff",
-                p: 5,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 1,
+                px: 2,
+                py: 0.8,
+                mb: 3,
+                borderRadius: 980,
+                fontSize: 13.5,
+                fontWeight: 500,
+                color: "primary.main",
+                backgroundColor: "rgba(0,113,227,0.08)",
               }}
             >
-              <Chip
-                icon={<AutoAwesomeIcon />}
-                label="AI Powered Healthcare Platform"
+              <AutoAwesomeRoundedIcon sx={{ fontSize: 16 }} />
+              Powered by Groq · LangGraph · FastAPI
+            </Box>
+
+            <Typography
+              component="h1"
+              className="reveal"
+              sx={{
+                animationDelay: "80ms",
+                fontSize: { xs: 40, sm: 56, md: 76 },
+                lineHeight: 1.04,
+                fontWeight: 700,
+                letterSpacing: "-0.045em",
+              }}
+            >
+              Every conversation,
+              <br />
+              <Box
+                component="span"
                 sx={{
-                  width: "fit-content",
-                  bgcolor: "rgba(255,255,255,.15)",
-                  color: "#fff",
-                  backdropFilter: "blur(10px)",
-                }}
-              />
-
-              <Typography
-                sx={{
-                  fontWeight: 800,
-                  fontSize: {
-                    xs: 30,
-                    md: 44,
-                  },
-                }}
-              >
-                AI Healthcare CRM
-              </Typography>
-
-              <Stack
-                direction="row"
-                spacing={2}
-                sx={{ flexWrap: "wrap" }}
-              >
-                <Chip
-                  icon={<PsychologyIcon />}
-                  label="Groq AI"
-                  color="primary"
-                />
-
-                <Chip
-                  icon={<LocalHospitalIcon />}
-                  label="Healthcare CRM"
-                  color="success"
-                />
-
-                <Chip
-                  icon={<GroupsIcon />}
-                  label="HCP Management"
-                  color="secondary"
-                />
-              </Stack>
-
-              <Stack
-                direction="row"
-                spacing={4}
-                sx={{
-                  flexWrap: "wrap",
-                  mt: 2,
+                  background: "linear-gradient(90deg,#0071E3 0%,#5E5CE6 50%,#BF5AF2 100%)",
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  color: "transparent",
                 }}
               >
-                <Stack>
-                  <Typography sx={{ fontSize: 30, fontWeight: 700 }}>
-                    1200+
-                  </Typography>
+                perfectly logged.
+              </Box>
+            </Typography>
 
-                  <Typography sx={{ opacity: .8 }}>
-                    Interactions
-                  </Typography>
-                </Stack>
+            <Typography
+              className="reveal"
+              sx={{
+                animationDelay: "160ms",
+                mt: 3,
+                mx: "auto",
+                maxWidth: 620,
+                fontSize: { xs: 17, md: 21 },
+                lineHeight: 1.45,
+                color: "text.secondary",
+                letterSpacing: "-0.015em",
+              }}
+            >
+              Just describe your meeting with a healthcare professional. Your AI assistant
+              fills the form, finds the HCP and writes the summary for you.
+            </Typography>
+          </Box>
 
-                <Stack>
-                  <Typography sx={{ fontSize: 30, fontWeight: 700 }}>
-                    420
-                  </Typography>
+          {/* STATS */}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={2.5}
+            sx={{ maxWidth: 900, mx: "auto", mb: { xs: 6, md: 9 } }}
+          >
+            <StatTile
+              icon={<ForumRoundedIcon sx={{ fontSize: 26 }} />}
+              target={1200}
+              suffix="+"
+              label="Interactions logged"
+              delay={240}
+            />
+            <StatTile
+              icon={<LocalHospitalRoundedIcon sx={{ fontSize: 26 }} />}
+              target={420}
+              label="HCP profiles"
+              delay={320}
+            />
+            <StatTile
+              icon={<BoltRoundedIcon sx={{ fontSize: 26 }} />}
+              target={98}
+              suffix="%"
+              label="AI accuracy"
+              delay={400}
+            />
+          </Stack>
 
-                  <Typography sx={{ opacity: .8 }}>
-                    HCP Profiles
-                  </Typography>
-                </Stack>
-
-                <Stack>
-                  <Typography sx={{ fontSize: 30, fontWeight: 700 }}>
-                    98%
-                  </Typography>
-
-                  <Typography sx={{ opacity: .8 }}>
-                    AI Accuracy
-                  </Typography>
-                </Stack>
-              </Stack>
-            </Stack>
-          </Paper>
-
-          {/* MAIN CONTENT */}
+          {/* WORKSPACE */}
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                lg: "2.3fr 1fr",
-              },
-              gap: 4,
+              gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1.7fr) minmax(0,1fr)" },
+              gap: { xs: 3, md: 4 },
+              alignItems: "start",
             }}
           >
-            <InteractionForm aiData={aiData} />
+            <Box className="reveal" sx={{ animationDelay: "480ms" }}>
+              <InteractionForm aiData={aiData} />
+            </Box>
 
-            <ChatPanel
-              setAiData={(data) => setAiData(data)}
-            />
+            <Box
+              className="reveal"
+              sx={{
+                animationDelay: "560ms",
+                position: { lg: "sticky" },
+                top: { lg: 84 },
+              }}
+            >
+              <ChatPanel setAiData={(data) => setAiData(data)} />
+            </Box>
           </Box>
         </Box>
       </Box>
