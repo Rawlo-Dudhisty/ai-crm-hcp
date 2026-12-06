@@ -22,8 +22,9 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://localhost:8000",
-        "https://ai-crm-hcp-jf6d.vercel.app"
+        "https://ai-crm-hcp-jf6d.vercel.app",
     ],
+    
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
