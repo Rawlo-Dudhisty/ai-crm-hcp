@@ -9,9 +9,14 @@ from app.api.hcp import router as hcp_router
 from app.api.interaction import router as interaction_router
 from app.api.chat import router as chat_router
 
+from app.database.database import Base, engine
+from app.models.hcp import HCP
+from app.models.interaction import Interaction
 
 app = FastAPI(title="AI CRM HCP API")
 
+# Create database tables if they do not exist
+Base.metadata.create_all(bind=engine)
 
 # --------------------------------------------------
 # CORS
